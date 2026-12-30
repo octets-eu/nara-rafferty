@@ -1,3 +1,4 @@
+// Compiled together with parade.swift (make_installer.sh puts both into one file).
 // Starts the game. The first time it asks for the folder with the four files of Jedi Academy and copies them; later it goes straight into the game.
 // Everything it writes lies in ~/Library/Application Support/Nara Rafferty (NARA_HOME for tests): original (the copied files), game (links to the app and the copies), home (settings, checkpoints), logs
 import AppKit
@@ -15,7 +16,7 @@ let ours = macos.deletingLastPathComponent().appendingPathComponent("Resources/b
 let support = env["NARA_HOME"].map { URL(fileURLWithPath: $0) } ?? fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Nara Rafferty")
 let original = support.appendingPathComponent("original")
 let needed = ["assets0.pk3", "assets1.pk3", "assets2.pk3", "assets3.pk3"]
-let parade = "dv_parade.pk3"          // figures of Empire Day, made from those of the bought game: only for people who have it
+let parade = "dv_parade.pk3"          // figures of Empire Day, made here out of the player's own files (parade.swift)
 
 func size(_ u: URL) -> Int { return (try? fm.attributesOfItem(atPath: u.resolvingSymlinksInPath().path)[.size] as? Int) ?? 0 }
 func isPack(_ u: URL) -> Bool {
@@ -54,6 +55,18 @@ func output(_ tool: URL, _ a: [String]) -> String {
 	guard (try? p.run()) != nil else { return "" }
 	let d = o.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit()
 	return String(decoding: d, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+}
+
+// the figures of the parade, once for every version of parade.swift; without them the other chapters still work
+func makeFigures() {
+	let file = original.appendingPathComponent(parade), stamp = original.appendingPathComponent("parade-version.txt")
+	if fm.fileExists(atPath: file.path), (try? String(contentsOf: stamp, encoding: .utf8)) == paradeVersion { return }
+	let note = support.appendingPathComponent("logs/parade.txt")
+	try? fm.createDirectory(at: note.deletingLastPathComponent(), withIntermediateDirectories: true)
+	do {
+		let began = Date(); try makeParade(from: original, to: file); try paradeVersion.write(to: stamp, atomically: true, encoding: .utf8)
+		try? String(format: "figures of the parade made in %.1f s\n", Date().timeIntervalSince(began)).write(to: note, atomically: true, encoding: .utf8)
+	} catch { try? ("The figures of the parade could not be made: " + error.localizedDescription + "\n").write(to: note, atomically: true, encoding: .utf8) }
 }
 
 // one folder as the engine wants it: links to our files and to the four of the original
@@ -103,7 +116,7 @@ func tell(_ title: String, _ text: String, _ buttons: [String]) -> Int {
 
 // copies in the background, a small window shows how far it is
 func copy(from dir: URL) throws {
-	let names = needed + (isPack(dir.appendingPathComponent(parade)) ? [parade] : [])
+	let names = needed
 	let total = names.reduce(0) { $0 + size(dir.appendingPathComponent($1)) }
 	let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 90), styleMask: [.titled], backing: .buffered, defer: false)
 	w.title = "Nara Rafferty"; w.isReleasedWhenClosed = false
@@ -127,7 +140,7 @@ func copy(from dir: URL) throws {
 }
 
 if complete(original) {
-	do { try prepare(); play() } catch { NSApplication.shared.setActivationPolicy(.regular); _ = tell("The game cannot start", error.localizedDescription, ["Close"]); exit(1) }
+	do { makeFigures(); try prepare(); play() } catch { NSApplication.shared.setActivationPolicy(.regular); _ = tell("The game cannot start", error.localizedDescription, ["Close"]); exit(1) }
 }
 
 // --- the first start

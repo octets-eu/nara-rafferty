@@ -16424,9 +16424,18 @@ index ae6985decfa13fe4833cad9fbca98de2a8535123..7e65b1f0ae9e90171ab6dbf154b8404c
  	self->client->ps.forcePowerDebounce[forcePower] = 0;
  
 diff --git a/code/qcommon/common.cpp b/code/qcommon/common.cpp
-index aeaff246c9c4cac37e097adeb21454e882ab88db..a5480a4873f420382d8f4b734c796e96cad94cae 100644
+index aeaff246c9c4cac37e097adeb21454e882ab88db..a0e8f0edc7986cd14caf9ba17691cbf28372a903 100644
 --- a/code/qcommon/common.cpp
 +++ b/code/qcommon/common.cpp
+@@ -373,7 +373,7 @@ quake3 set test blah + map test
+ ============================================================================
+ */
+ 
+-#define	MAX_CONSOLE_LINES	32
++#define	MAX_CONSOLE_LINES	64
+ int		com_numConsoleLines;
+ char	*com_consoleLines[MAX_CONSOLE_LINES];
+ 
 @@ -1433,6 +1433,10 @@ void Com_Frame( void ) {
  
  		lastTime = com_frameTime;
@@ -17979,3 +17988,16 @@ index 1eb849e844be0c40f67b08b98432d8efbf90b631..5d2bb7b45cc083cf928d81931a2e93e4
  	const char	*soundName;					// background loop sound for menu
  
  	vec4_t		focusColor;					// focus color for items
+diff --git a/shared/sys/sys_main.cpp b/shared/sys/sys_main.cpp
+index 16be54588a5d23813ca8bf4ac26e54c51c437573..5681b12e2682b6372083ae5258b6e760462ae10d 100644
+--- a/shared/sys/sys_main.cpp
++++ b/shared/sys/sys_main.cpp
+@@ -745,7 +745,7 @@ char *Sys_StripAppBundle( char *dir )
+ int main ( int argc, char* argv[] )
+ {
+ 	int		i;
+-	char	commandLine[ MAX_STRING_CHARS ] = { 0 };
++	char	commandLine[ 8192 ] = { 0 };
+ 
+ 	Sys_PlatformInit( argc, argv );
+ 	CON_Init();

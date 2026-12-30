@@ -1,5 +1,6 @@
 """Everything that marches: blocks of 40 troopers and officers with their walk recorded in, and the AT-AT.
-Usage: venv/bin/python empire/make_parade.py <game/base> [preview dir]"""
+Usage: venv/bin/python empire/make_parade.py <game/base> [preview dir]
+Since 2026-12-30 the figures of the game are made by tools/installer/parade.swift, in the app and in setup.sh, without Python and Blender. This script stays for the walkers and their picture (atat, plates), which are our own."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from parts import *
 TR = {'models/players/stormtrooper/torso_legs': 'tr_body', 'models/players/stormtrooper/helmet': 'tr_head', 'models/players/stormtrooper/armor': 'tr_arm'}
 A = [block('troop%d' % i, 'stormtrooper', 'default', 'BOTH_WALK2', nf, want, short=TR) for i, (nf, want) in enumerate(((12, 369), (12, 95), (12, 50)))]

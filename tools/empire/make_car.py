@@ -1,5 +1,6 @@
 """The open car of the Grand Moff: hovering car with driver and two red guards (car.md3), and he himself (moff.md3: 12 moments of standing, 20 of falling).
-Usage: venv/bin/python empire/make_car.py <game/base> [preview dir]"""
+Usage: venv/bin/python empire/make_car.py <game/base> [preview dir]
+Since 2026-12-30 the figures of the game are made by tools/installer/parade.swift, in the app and in setup.sh, without Python and Blender. This script stays for its preview."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from parts import *
 def join(P): o = np.cumsum([0]+[len(p[0]) for p in P[:-1]]); return [np.concatenate([p[i] for p in P]) for i in range(3)]+[np.concatenate([p[3]+k for p, k in zip(P, o)])]
 def paint(b, c): return (np.array(b.V, float), np.array(b.N, float), np.full((len(b.V), 2), (c+.5)/8), np.array(b.T))        # one colour of the palette

@@ -2,14 +2,8 @@
 # Packs the game as one app in a disk image. Nothing of the bought game is in it: only files that are in git, the maps we compiled, our menus and our game code.
 # Usage: ./make_installer.sh [folder for the image]      first once ./build_sdl.sh
 # With --maps folder: packs the compiled maps, for people who want to build the installer without the map compiler (they unpack it in game/base)
-# With --parts folder: puts what the player has to bring into that folder (the four files, and dv_parade.pk3 with the figures made from them), only for our own Macs
 set -e; set -o pipefail
 HERE="${0:A:h}" ROOT="${0:A:h:h:h}" MIN=11.0
-if [[ "$1" == --parts ]]; then
-  mkdir -p "$2"; for i in 0 1 2 3; do cp -c "$ROOT/game/base/assets$i.pk3"(:A) "$2/assets$i.pk3" 2>/dev/null || cp -L "$ROOT/game/base/assets$i.pk3" "$2/assets$i.pk3"; done
-  P="${2:A}/dv_parade.pk3"
-  (cd "$ROOT/game/base" && comm -23 <(find models -type f -not -name .DS_Store | sort) <(git ls-files models | sort) | zip -q "$P.new" -@); mv "$P.new" "$P"; ls -la "$2"; exit
-fi
 MAPS=(village giants empire island demo payday2 village_end)
 for m in $MAPS; do [[ -e "$ROOT/game/base/maps/$m.bsp" ]] || { echo "the map $m is not compiled: ./build.sh $m, or unpack only-for-developers-maps.zip in game/base"; exit 1; }; done
 python3 "$HERE/check_maps.py" "$ROOT/game/base" $MAPS          # stops here if a map holds models of the bought game
@@ -30,12 +24,12 @@ if [[ -d sound/nara ]]; then rsync -a --exclude .DS_Store sound/nara "$A/Resourc
 # --- engine, launcher
 cp "$ENGINE/MacOS/openjk_sp.arm64" "$ENGINE/MacOS/rdsp-vanilla_arm64.dylib" "$A/MacOS/"
 cp "$HERE"/sdl/*.dylib "$A/Frameworks/"
-swiftc -O -target arm64-apple-macos$MIN -o "$A/MacOS/Nara Rafferty" "$HERE/launcher.swift"
+cat "$HERE/parade.swift" "$HERE/launcher.swift" > "$W/main.swift"; swiftc -O -target arm64-apple-macos$MIN -o "$A/MacOS/Nara Rafferty" "$W/main.swift"
 clang -arch arm64 -mmacosx-version-min=$MIN -dynamiclib -undefined dynamic_lookup -o "$A/MacOS/hidpi.dylib" "$ROOT/tools/hidpi.c"
 "$ROOT/tools/venv/bin/python" "$HERE/make_icon.py" "$A/Resources/nara.icns"
 cp "$HERE/first.cfg" "$A/Resources/"
 cp "$ROOT/code/OpenJK/LICENSE.txt" "$A/Resources/licences/OpenJK-GPL2.txt"; cp "$ROOT/code/openjk.patch" "$A/Resources/licences/our-changes-to-OpenJK.patch"; git -C "$ROOT/code/OpenJK" rev-parse HEAD > "$A/Resources/licences/OpenJK-version.txt"; cp "$HERE/sdl/LICENSE-SDL.txt" "$ROOT/LICENSE" "$ROOT/LICENSE-ART.md" "$A/Resources/licences/"; cp "$ROOT"/tools/ui/fonts/*.txt "$A/Resources/licences/" 2>/dev/null || true
-VERSION=0.1.1 DEBUG=true          # DEBUG: page "Workshop" in the book and pictures per second without -debug; false when we are ready
+VERSION=0.2 DEBUG=true          # DEBUG: page "Workshop" in the book and pictures per second without -debug; false when we are ready
 cat > "$A/Info.plist" <<E
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

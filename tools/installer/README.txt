@@ -1,5 +1,5 @@
 NARA RAFFERTY TOPPLES THE EMPIRE
-Version 0.1.1, a tech pilot. An unofficial fan project.
+Version 0.2, a tech pilot. An unofficial fan project.
 
 WITHOUT THE BOUGHT GAME NOTHING WORKS. You must own Star Wars Jedi Knight: Jedi Academy and have its files on this Mac, for example installed with Steam.
 
@@ -10,7 +10,7 @@ You need: a Mac with an Apple chip (M1 or newer), macOS 11 or newer, about 2 GB 
 3. It looks for your Jedi Academy in the usual folder of Steam. If it does not find it, it asks for the folder with these four files of Jedi Academy: assets0.pk3, assets1.pk3, assets2.pk3, assets3.pk3. In the game's own folder they are in GameData/base. They are copied, nothing is changed there. The original game does not have to run on this Mac.
 4. Choose a chapter in the book.
 
-EMPIRE DAY DOES NOT WORK YET. The soldiers of the parade and the Grand Moff are made from the figures of your Jedi Academy, and the app cannot do that by itself yet. If you build the project yourself, setup.sh makes them (see the web page). "tools/installer/make_installer.sh --parts <folder>" puts them as dv_parade.pk3 beside the four files, and the app takes them from there.
+The thousands of soldiers in Empire Day are made on your Mac at the first start, out of the figures of your own Jedi Academy.
 
 THE PAGE "WORKSHOP", right after the first page of the book, belongs to the test versions. "Measure this Mac" walks through all levels by itself and shows how many pictures per second your Mac makes. Your checkpoints stay as they are. "Show the logs" opens the folder with the results. Nothing is sent anywhere.
 
