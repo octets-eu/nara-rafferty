@@ -11,10 +11,10 @@ if [[ "$1" == --parts ]]; then
   (cd "$ROOT/game/base" && comm -23 <(find models -type f -not -name .DS_Store | sort) <(git ls-files models | sort) | zip -q "$P.new" -@); mv "$P.new" "$P"; ls -la "$2"; exit
 fi
 MAPS=(village giants empire island demo payday2 village_end)
-for m in $MAPS; do [[ -e "$ROOT/game/base/maps/$m.bsp" ]] || { echo "the map $m is not compiled: ./build.sh $m, or unpack nara-maps.zip in game/base"; exit 1; }; done
+for m in $MAPS; do [[ -e "$ROOT/game/base/maps/$m.bsp" ]] || { echo "the map $m is not compiled: ./build.sh $m, or unpack only-for-developers-maps.zip in game/base"; exit 1; }; done
 python3 "$HERE/check_maps.py" "$ROOT/game/base" $MAPS          # stops here if a map holds models of the bought game
 if [[ "$1" == --maps ]]; then
-  mkdir -p "$2"; P="${2:A}/nara-maps.zip"; cd "$ROOT/game/base"; F=(); for m in $MAPS; do F+=(maps/$m.bsp); [[ -e maps/$m.hide ]] && F+=(maps/$m.hide); done; zip -q "$P.new" $F; mv "$P.new" "$P"; ls -la "$P"; exit
+  mkdir -p "$2"; P="${2:A}/only-for-developers-maps.zip"; cd "$ROOT/game/base"; F=(); for m in $MAPS; do F+=(maps/$m.bsp); [[ -e maps/$m.hide ]] && F+=(maps/$m.hide); done; zip -q "$P.new" $F; mv "$P.new" "$P"; ls -la "$P"; exit
 fi
 [[ -e "$HERE/sdl/libSDL3.dylib" ]] || { echo "first ./build_sdl.sh"; exit 1; }
 OUT="${1:-$ROOT}" W="${$(mktemp -d):A}" ENGINE="$ROOT/game/openjk_sp.arm64.app/Contents"

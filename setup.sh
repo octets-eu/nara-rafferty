@@ -43,4 +43,4 @@ if [[ ! -e game/base/models/map_objects/em/moff.md3 ]]; then
   else echo "   no Python 3.11: the street of Empire Day stays empty. With it: put tools/venv into the Trash, start again"; fi
 fi
 M=(); for m in village giants empire island demo payday2 village_end; do [[ -e game/base/maps/$m.bsp ]] || M+=($m); done
-if (( ${#M} )); then echo "Ready, only maps are missing: $M. Unpack nara-maps.zip in game/base, or compile them with ./build.sh"; else echo "Ready: ./play.sh starts the game, tools/installer/make_installer.sh <folder> packs the app"; fi
+if (( ${#M} )); then echo "Ready, only maps are missing: $M. Unpack only-for-developers-maps.zip in game/base, or compile them with ./build.sh"; else echo "Ready: ./play.sh starts the game, tools/installer/make_installer.sh <folder> packs the app"; fi

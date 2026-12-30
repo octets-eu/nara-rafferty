@@ -2,6 +2,9 @@
 
 A sniping campaign for the single-player game Star Wars Jedi Knight: Jedi Academy (2003), made with own game code on top of [OpenJK](https://github.com/JACoders/OpenJK). An unofficial, non-commercial fan project.
 
+> [!IMPORTANT]
+> **Without the bought game nothing works.** You must own Star Wars Jedi Knight: Jedi Academy and have its files on your Mac, for example installed with Steam. Our app is not a game by itself: soldiers, weapons, movements and many sounds come from your copy. Without the four files `assets0.pk3` to `assets3.pk3` it does not start.
+
 ![A Rainy Day](docs/pictures/a-rainy-day.jpg)
 
 Nara Rafferty robs the Empire and writes it all down in her journal. The book is the whole menu: chapters, briefings, notes, options.
@@ -20,26 +23,27 @@ Nara Rafferty robs the Empire and writes it all down in her journal. The book is
 
 **[Version 0.1, a tech pilot](https://github.com/octets-eu/nara-rafferty/releases)**, for Macs with an Apple chip (M1 or newer) and macOS 11 or newer. So far it has run on one Mac only.
 
-1. Download `Nara-Rafferty-0.1.dmg`, open it, drag the app into Applications.
+0. First of all: buy and install Jedi Academy. Without it the app only asks for it and closes.
+1. Download `Nara-Rafferty-0.1.dmg`, open it, drag the app into Applications. To play you need only this file, the others on that page are for developers.
 2. Open the app. macOS says it cannot check it: close the message, then System Settings, Privacy & Security, "Open Anyway". Only the first time.
-3. It asks for the folder with `assets0.pk3` to `assets3.pk3` of your own Jedi Academy (in the game's folder: `GameData/base`). The original game does not have to run on the Mac.
+3. The app looks for your Jedi Academy in the usual folder of Steam and in CrossOver. If it does not find it, it asks for the folder with `assets0.pk3` to `assets3.pk3`, usually `Jedi Academy/GameData/base`. It copies the files (1.2 GB) and changes nothing there. The original game itself does not have to run on the Mac.
 
 **Empire Day does not work in this version** unless you build the project yourself: its parade is made from the figures of your Jedi Academy, and the app cannot do that alone yet. The other four chapters and the demo are playable.
 
-You need your own copy of Jedi Academy. Its files are neither in this repository nor in the download. The maps only name its models, the game takes them from your copy. No mods are needed.
+The files of Jedi Academy are neither in this repository nor in the download. Our maps only name its models, the game takes them from your copy. No mods are needed.
 
 ## Build it, change it
 
-You need a Mac with an Apple chip, the command line tools of Xcode, cmake, Python 3.11 or newer, and your Jedi Academy.
+You need a Mac with an Apple chip, the command line tools of Xcode, cmake, Python 3.11 or newer, and here too your bought Jedi Academy: `setup.sh` stops without its files.
 
     git clone https://github.com/octets-eu/nara-rafferty.git
     cd nara-rafferty
     ./setup.sh <folder with assets0.pk3 to assets3.pk3>
-    unzip nara-maps.zip -d game/base
+    unzip only-for-developers-maps.zip -d game/base
     ./play.sh
     tools/installer/make_installer.sh <folder for the installer>
 
-The compiled maps are not in the repository but on the [Releases page](https://github.com/octets-eu/nara-rafferty/releases) as `nara-maps.zip`. Unpack it in `game/base` before you start. To compile a map yourself you need q3map2 for Jedi Academy; `build.sh` shows how we run it in CrossOver.
+The compiled maps are not in the repository but on the [Releases page](https://github.com/octets-eu/nara-rafferty/releases) as `only-for-developers-maps.zip`. Unpack it in `game/base` before you start. To compile a map yourself you need q3map2 for Jedi Academy; `build.sh` shows how we run it in CrossOver.
 
 - `code/openjk.patch` holds our changes to OpenJK. Change the code in `code/OpenJK`, `build_code.sh` and `build_engine.sh` build it, `build_code.sh` also writes the patch
 - `docs/JOURNAL.md` holds the texts of the book, `tools/make_menus.py` puts them into the game
