@@ -27,12 +27,43 @@ func isPack(_ u: URL) -> Bool {
 func complete(_ dir: URL) -> Bool { return needed.allSatisfy { isPack(dir.appendingPathComponent($0)) } && size(dir.appendingPathComponent("assets0.pk3")) > 400_000_000 }
 
 // the folder with the four files: this one or one below it
-func search(_ top: URL, depth: Int = 8) -> URL? {
+func search(_ top: URL, depth: Int = 8, skip: Set<String> = []) -> URL? {
 	if complete(top) { return top }
 	guard let e = fm.enumerator(at: top, includingPropertiesForKeys: nil, options: [], errorHandler: { _, _ in true }) else { return nil }
 	for case let u as URL in e {
-		if e.level > depth { e.skipDescendants(); continue }
+		if e.level > depth || (e.level == 1 && skip.contains(u.lastPathComponent.lowercased())) { e.skipDescendants(); continue }
 		if u.lastPathComponent.lowercased() == "assets0.pk3" && complete(u.deletingLastPathComponent()) { return u.deletingLastPathComponent() }
+	}
+	return nil
+}
+
+// every place where the editions of the shops usually lie: Steam (Mac or Windows files, also on other disks), GOG and the disc (installed in CrossOver, Wine or Heroic), App Store; at last whatever Spotlight knows
+// NARA_LOOK: a folder that stands for the home folder and holds Applications, for tests
+func look() -> URL? {
+	let test = env["NARA_LOOK"].map { URL(fileURLWithPath: $0) }
+	let user = test ?? fm.homeDirectoryForCurrentUser, lib = user.appendingPathComponent("Library/Application Support")
+	func inside(_ u: URL) -> [URL] { return ((try? fm.contentsOfDirectory(at: u, includingPropertiesForKeys: nil)) ?? []).sorted { $0.path < $1.path } }
+	func jedi(_ u: URL) -> Bool { let n = u.lastPathComponent.lowercased().filter { $0.isLetter }; return n.contains("jediacademy") }          // the name of the app has a colon or not, spaces, dashes
+	func first(_ all: [URL], _ depth: Int = 8, skip: Set<String> = []) -> URL? { for u in all { if let f = search(u, depth: depth, skip: skip) { return f } }; return nil }
+	// Steam for the Mac, with the folders on other disks that it has noted
+	var steam = [lib.appendingPathComponent("Steam")]
+	if let t = try? String(contentsOf: steam[0].appendingPathComponent("steamapps/libraryfolders.vdf"), encoding: .utf8) {
+		for l in t.split(separator: "\n") { let q = l.components(separatedBy: "\""); if q.count > 4, q[1] == "path" { steam.append(URL(fileURLWithPath: q[3])) } }
+	}
+	if let f = first(steam.map { $0.appendingPathComponent("steamapps/common/Jedi Academy") }) { return f }
+	// apps, also one folder deeper
+	let apps = [user.appendingPathComponent("Applications")] + (test == nil ? [URL(fileURLWithPath: "/Applications")] : [])
+	let direct = apps.flatMap(inside), deeper = direct.filter { $0.pathExtension != "app" && $0.hasDirectoryPath }.flatMap(inside)
+	if let f = first((direct + deeper).filter(jedi)) { return f }
+	// the Windows disks of CrossOver and Wine: first the usual folder of Steam, then everything but Windows itself
+	let drives = (inside(lib.appendingPathComponent("CrossOver/Bottles")) + [user.appendingPathComponent(".wine")] + inside(user.appendingPathComponent("Games/Heroic/Prefixes"))).map { $0.appendingPathComponent("drive_c") }
+	if let f = first(drives.map { $0.appendingPathComponent("Program Files (x86)/Steam/steamapps/common/Jedi Academy") }) { return f }
+	if let f = first(drives, 10, skip: ["windows", "users", "programdata"]) { return f }
+	if let f = first([user.appendingPathComponent("Games"), user.appendingPathComponent("GOG Games")]) { return f }
+	if test != nil { return nil }
+	for p in output(URL(fileURLWithPath: "/usr/bin/mdfind"), ["kMDItemFSName == 'assets0.pk3'c"]).split(separator: "\n") {
+		let d = URL(fileURLWithPath: String(p)).deletingLastPathComponent()
+		if !d.path.contains("/.Trash/"), complete(d) { return d }
 	}
 	return nil
 }
@@ -56,6 +87,9 @@ func output(_ tool: URL, _ a: [String]) -> String {
 	let d = o.fileHandleForReading.readDataToEndOfFile(); p.waitUntilExit()
 	return String(decoding: d, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
 }
+
+// says which folder the first start would take, for tests and for help: "Nara Rafferty" --find
+if args.first == "--find" { print(look()?.path ?? "not found"); exit(0) }
 
 // the figures of the parade, once for every version of parade.swift; without them the other chapters still work
 func makeFigures() {
@@ -146,18 +180,16 @@ if complete(original) {
 // --- the first start
 let app = NSApplication.shared
 app.setActivationPolicy(.regular); app.finishLaunching()
-let lib = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-var found: URL?
-if let t = env["NARA_ORIGINAL"] { found = search(URL(fileURLWithPath: t)) } else {          // places where it usually lies
-	for p in [lib.appendingPathComponent("Steam/steamapps/common/Jedi Academy"), URL(fileURLWithPath: "/Applications/Star Wars Jedi Knight Jedi Academy.app"), URL(fileURLWithPath: "/Applications/Jedi Academy.app")] where found == nil && fm.fileExists(atPath: p.path) { found = search(p) }
-	if found == nil, let b = try? fm.contentsOfDirectory(at: lib.appendingPathComponent("CrossOver/Bottles"), includingPropertiesForKeys: nil) { for q in b where found == nil { found = search(q.appendingPathComponent("drive_c/Program Files (x86)/Steam/steamapps/common/Jedi Academy")) } }
-}
+var found = env["NARA_ORIGINAL"].map { search(URL(fileURLWithPath: $0)) } ?? look()
 while true {
 	if found == nil {
 		if tell("Where is your Jedi Academy?", "This game needs four files of Star Wars Jedi Knight: Jedi Academy, which you have to own:\n\nassets0.pk3, assets1.pk3, assets2.pk3, assets3.pk3\n\nChoose the folder that holds them. They are copied (about 1.2 GB), nothing is changed there. This is asked only once.", ["Choose Folder", "Quit"]) != 0 { exit(0) }
 		let p = NSOpenPanel(); p.canChooseDirectories = true; p.canChooseFiles = false; p.allowsMultipleSelection = false; p.prompt = "Choose"; p.message = "The folder with assets0.pk3 to assets3.pk3"
 		guard p.runModal() == .OK, let u = p.url else { continue }
 		found = search(u)
+		if found == nil, let e = fm.enumerator(at: u, includingPropertiesForKeys: nil), e.lazy.compactMap({ $0 as? URL }).contains(where: { let d = $0.deletingLastPathComponent(); return $0.lastPathComponent.lowercased() == "assets2.pk3" && isPack(d.appendingPathComponent("assets1.pk3")) && !fm.fileExists(atPath: d.appendingPathComponent("assets3.pk3").path) && !fm.fileExists(atPath: d.appendingPathComponent("assets5.pk3").path) }) {
+			_ = tell("The update 1.01 is missing", "This is Jedi Academy without assets3.pk3, as it came on the first discs. The official update 1.01 brings that file. Install the update, then choose the folder again.", ["Try again"]); continue
+		}
 		if found == nil { _ = tell("The four files are not there", "In \"" + u.lastPathComponent + "\" and the folders inside it assets0.pk3 to assets3.pk3 are missing or not complete. They must be the files of the original game.", ["Try again"]); continue }
 	}
 	do { try copy(from: found!); break } catch { found = nil; if tell("Copying did not work", error.localizedDescription, ["Try again", "Quit"]) != 0 { exit(1) } }

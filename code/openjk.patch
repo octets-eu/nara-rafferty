@@ -637,10 +637,10 @@ index 1a5c244665fe7191d0d4e680916ed912fcbfd010..7089f9546eb3ccac1839ae53da096926
  
 diff --git a/code/client/cl_measure.cpp b/code/client/cl_measure.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..8a2c33e3f4bba13b9bb492e95619f6838acbb6b3
+index 0000000000000000000000000000000000000000..cea45215a83453133cd3f72a4f83ef80c583609d
 --- /dev/null
 +++ b/code/client/cl_measure.cpp
-@@ -0,0 +1,427 @@
+@@ -0,0 +1,519 @@
 +/*
 +Desert Village, page "Workshop" of the journal (shown with -debug): how fast is this computer?
 +dv_measure			starts every level of ext_data/dv_measure.txt, looks from fixed places and counts the pictures; Esc stops it
@@ -648,6 +648,7 @@ index 0000000000000000000000000000000000000000..8a2c33e3f4bba13b9bb492e95619f683
 +Results: cvars dv_m_<map> (average) and dv_ms_<map> (slowest place) for the page, all of it in measure_<date>.txt beside the diary (dv_log).
 +While dv_measuring is 1 the game keeps nothing: no checkpoint, no task, no kill, no best time (dv_book.cpp, dv_mission.cpp).
 +With dv_debug 1 every 10 seconds of normal play are written down too, in <diary>.speed.txt
++Mains or battery, Low Power Mode and heat (as macOS reports them) are noted at the start and at every change, in the messages, the results and .speed.txt. Test: dv_power_test "any words" stands for the real state
 +*/
 +
 +#include "../server/exe_headers.h"
@@ -659,6 +660,8 @@ index 0000000000000000000000000000000000000000..8a2c33e3f4bba13b9bb492e95619f683
 +#ifdef __APPLE__
 +#include <sys/sysctl.h>
 +#include <spawn.h>
++#include <dlfcn.h>
++#include <objc/runtime.h>
 +extern char **environ;
 +#endif
 +
@@ -703,6 +706,85 @@ index 0000000000000000000000000000000000000000..8a2c33e3f4bba13b9bb492e95619f683
 +	}
 +#endif
 +	return s;
++}
++
++// what slows a computer down without any change of ours. Everything is looked up while running, so nothing more has to be linked
++static std::string ME_PowerNow( void )
++{
++	const char *test = Cvar_VariableString( "dv_power_test" );
++	if ( test[0] )
++	{
++		return test;
++	}
++	std::string s;
++#ifdef __APPLE__
++	typedef double ( *left_t )( void );
++	static void		*kit = dlopen( "/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_LAZY );
++	static left_t	left = kit ? (left_t)dlsym( kit, "IOPSGetTimeRemainingEstimate" ) : NULL;
++	s = !left ? "power unknown" : left() == -2.0 ? "mains" : "battery";		// -2: no end in sight
++
++	typedef Class ( *class_t )( const char * );
++	typedef SEL ( *sel_t )( const char * );
++	static class_t	getClass = (class_t)dlsym( RTLD_DEFAULT, "objc_getClass" );
++	static sel_t	sel = (sel_t)dlsym( RTLD_DEFAULT, "sel_registerName" );
++	static void		*send = dlsym( RTLD_DEFAULT, "objc_msgSend" );
++	static id		info = NULL;
++	if ( !info && getClass && sel && send )
++	{
++		Class c = getClass( "NSProcessInfo" );
++		info = c ? ( (id (*)( Class, SEL ))send )( c, sel( "processInfo" ) ) : NULL;
++	}
++	if ( !info )
++	{
++		return s + ", Low Power Mode unknown, heat unknown";
++	}
++	const SEL	low = sel( "isLowPowerModeEnabled" );		// since macOS 12
++	const bool	knows = ( (BOOL (*)( id, SEL, SEL ))send )( info, sel( "respondsToSelector:" ), low );
++	s += !knows ? ", Low Power Mode unknown" : ( (BOOL (*)( id, SEL ))send )( info, low ) ? ", Low Power Mode ON" : ", Low Power Mode off";
++	static const char *heat[4] = { "normal", "fair", "SERIOUS", "CRITICAL" };
++	const long	h = ( (long (*)( id, SEL ))send )( info, sel( "thermalState" ) );
++	s += std::string( ", heat " ) + ( h >= 0 && h < 4 ? heat[h] : "unknown" );
++#endif
++	return s;
++}
++
++static std::string				mePower;		// the last known state
++static std::vector<std::string>	mePowers;		// changes during a measurement
++
++// looks every two seconds, also in the book, and writes down what has changed
++static void ME_Power( int now )
++{
++	static int next = 0;
++	if ( now < next || ( !meOn && !Cvar_VariableIntegerValue( "dv_debug" ) ) )
++	{
++		return;
++	}
++	next = now + 2000;
++	const std::string p = ME_PowerNow();
++	if ( p.empty() || p == mePower )
++	{
++		return;
++	}
++	const bool first = mePower.empty();
++	mePower = p;
++	Com_Printf( "Power: %s\n", p.c_str() );
++	if ( meOn )
++	{
++		const int s = ( now - meStart ) / 1000;
++		mePowers.push_back( va( "  %02d:%02d  %s, in %s", s / 60, s % 60, p.c_str(), meLevels[meLevel].title.c_str() ) );
++	}
++	else if ( Cvar_VariableString( "dv_log" )[0] )
++	{
++		time_t	t = time( NULL );
++		char	when[16];
++		strftime( when, sizeof( when ), "%H:%M:%S", localtime( &t ) );
++		FILE *f = fopen( va( "%s.speed.txt", Cvar_VariableString( "dv_log" ) ), "a" );
++		if ( f )
++		{
++			fprintf( f, "%s  %s: %s\n", when, first ? "power" : "power changed", p.c_str() );
++			fclose( f );
++		}
++	}
 +}
 +
 +// average and the slowest one percent, in ms
@@ -823,6 +905,12 @@ index 0000000000000000000000000000000000000000..8a2c33e3f4bba13b9bb492e95619f683
 +	std::string			out = va( "Nara Rafferty, speed of this computer, %s%s\n", when, whole ? "" : ", stopped early" );
 +	out += ME_Machine() + "\n";
 +	out += va( "%s, %d x %d, smoothing %s, %s\n\n", cls.glconfig.renderer_string, cls.glconfig.vidWidth, cls.glconfig.vidHeight, Cvar_VariableString( "r_ext_multisample" ), Cvar_VariableString( "dv_version" ) );
++	out += "Power and heat (minutes since the start, a line for every change):\n";
++	for ( const std::string &s : mePowers )
++	{
++		out += s + "\n";
++	}
++	out += "\n";
 +	for ( int i = 0; i < (int)meLevels.size(); i++ )
 +	{
 +		double	ms = 0, worst = 0;
@@ -893,6 +981,9 @@ index 0000000000000000000000000000000000000000..8a2c33e3f4bba13b9bb492e95619f683
 +	meOn = true;
 +	meLevel = 0;
 +	meStart = Sys_Milliseconds();
++	mePower = ME_PowerNow();
++	mePowers.assign( 1, "  00:00  " + mePower );
++	Com_Printf( "Power: %s\n", mePower.c_str() );
 +	ME_Next();
 +}
 +
@@ -938,6 +1029,7 @@ index 0000000000000000000000000000000000000000..8a2c33e3f4bba13b9bb492e95619f683
 +	const float		ms = std::chrono::duration<float, std::milli>( t - before ).count();
 +	const int		now = Sys_Milliseconds();
 +	before = t;
++	ME_Power( now );
 +	if ( !meOn )
 +	{// normal play: a line every ten seconds
 +		if ( cls.state != CA_ACTIVE || Cvar_VariableIntegerValue( "cl_paused" ) || !Cvar_VariableIntegerValue( "dv_debug" ) || !Cvar_VariableString( "dv_log" )[0] || Cvar_VariableIntegerValue( "dv_measuring" ) )

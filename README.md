@@ -3,7 +3,7 @@
 A sniping campaign for the single-player game Star Wars Jedi Knight: Jedi Academy (2003), made with own game code on top of [OpenJK](https://github.com/JACoders/OpenJK). An unofficial, non-commercial fan project.
 
 > [!IMPORTANT]
-> **Without the bought game nothing works.** You must own Star Wars Jedi Knight: Jedi Academy and have its files on your Mac, for example installed with Steam. Our app is not a game by itself: soldiers, weapons, movements and many sounds come from your copy. Without the four files `assets0.pk3` to `assets3.pk3` it does not start.
+> **Without the bought game nothing works.** You must own Star Wars Jedi Knight: Jedi Academy and have its files on your Mac. You can buy it at [Steam](https://store.steampowered.com/app/6020/), [GOG](https://www.gog.com/game/star_wars_jedi_knight_jedi_academy) or on disc at [Amazon](https://www.amazon.com/Star-Wars-Jedi-Knight-Academy-Pc/dp/B0000A2MCN). Our app is not a game by itself: soldiers, weapons, movements and many sounds come from your copy. Without the four files `assets0.pk3` to `assets3.pk3` it does not start.
 
 ![A Rainy Day](docs/pictures/a-rainy-day.jpg)
 
@@ -21,12 +21,15 @@ Nara Rafferty robs the Empire and writes it all down in her journal. The book is
 
 ## Download
 
-**[Version 0.2, a tech pilot](https://github.com/octets-eu/nara-rafferty/releases)**, for Macs with an Apple chip (M1 or newer) and macOS 11 or newer. So far it has run on one Mac only.
+**[Version 0.2.1, a tech pilot](https://github.com/octets-eu/nara-rafferty/releases)**, for Macs with an Apple chip (M1 or newer) and macOS 11 or newer. So far it has run on two Macs only.
 
 0. First of all: buy and install Jedi Academy. Without it the app only asks for it and closes.
-1. Download `Nara-Rafferty-0.2.dmg`, open it, drag the app into Applications. To play you need only this file, the others on that page are for developers.
+   - [Steam](https://store.steampowered.com/app/6020/): install it with Steam for the Mac, or with the Windows version of Steam in CrossOver.
+   - [GOG](https://www.gog.com/game/star_wars_jedi_knight_jedi_academy): sold for Windows only. Install it in CrossOver, or with the Heroic Games Launcher.
+   - [Disc](https://www.amazon.com/Star-Wars-Jedi-Knight-Academy-Pc/dp/B0000A2MCN), for Windows: install it in CrossOver, then the official update 1.01, which brings `assets3.pk3`.
+1. Download `Nara-Rafferty-0.2.1.dmg`, open it, drag the app into Applications. To play you need only this file, the others on that page are for developers.
 2. Open the app. macOS says it cannot check it: close the message, then System Settings, Privacy & Security, "Open Anyway". Only the first time.
-3. The app looks for your Jedi Academy in the usual folder of Steam and in CrossOver. If it does not find it, it asks for the folder with `assets0.pk3` to `assets3.pk3`, usually `Jedi Academy/GameData/base`. It copies the files (1.2 GB) and changes nothing there. The original game itself does not have to run on the Mac.
+3. The app looks for your Jedi Academy by itself: Steam, GOG, disc and the Mac App Store version, also in CrossOver, Wine and Heroic and on other disks. If it does not find it, it asks for the folder with `assets0.pk3` to `assets3.pk3`, usually `Jedi Academy/GameData/base`. It copies the files (1.2 GB) and changes nothing there. The original game itself does not have to run on the Mac.
 
 All five chapters and the demo are playable. The thousands of soldiers in Empire Day are made on your Mac at the first start, out of the figures of your own Jedi Academy.
 

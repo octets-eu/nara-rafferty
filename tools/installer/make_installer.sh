@@ -29,7 +29,7 @@ clang -arch arm64 -mmacosx-version-min=$MIN -dynamiclib -undefined dynamic_looku
 "$ROOT/tools/venv/bin/python" "$HERE/make_icon.py" "$A/Resources/nara.icns"
 cp "$HERE/first.cfg" "$A/Resources/"
 cp "$ROOT/code/OpenJK/LICENSE.txt" "$A/Resources/licences/OpenJK-GPL2.txt"; cp "$ROOT/code/openjk.patch" "$A/Resources/licences/our-changes-to-OpenJK.patch"; git -C "$ROOT/code/OpenJK" rev-parse HEAD > "$A/Resources/licences/OpenJK-version.txt"; cp "$HERE/sdl/LICENSE-SDL.txt" "$ROOT/LICENSE" "$ROOT/LICENSE-ART.md" "$A/Resources/licences/"; cp "$ROOT"/tools/ui/fonts/*.txt "$A/Resources/licences/" 2>/dev/null || true
-VERSION=0.2 DEBUG=true          # DEBUG: page "Workshop" in the book and pictures per second without -debug; false when we are ready
+VERSION=0.2.1 DEBUG=true          # DEBUG: page "Workshop" in the book and pictures per second without -debug; false when we are ready
 cat > "$A/Info.plist" <<E
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
