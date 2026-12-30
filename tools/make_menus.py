@@ -218,10 +218,10 @@ body = ''.join(words('head%d' % s, (110, 692)[s], 80, 460, 34, 'text "%s"' % t, 
 body += words('how', 110, 582, 480, 22, 'text "Choose a line, then press the new key."', RUST)+words('how2', 692, 582, 480, 22, 'text "Backspace empties a line."', RUST)
 OUT['book_options2.menu'] = '{\n'+spread('options2', body, 'uiScript loadControls ;', tab='options', closed='uiScript saveControls ;', **turn('options2'))+'}\n'
 # the workshop, only with -debug (ui/menus_debug.txt): measures the speed in every level (cl_measure.cpp), shows the last result
-body = words('head0', 110, 80, 460, 34, 'text "Workshop"', INK, TITLE)+choice('measure', 0, 'Measure this Mac', 'close all ;\n\t\t\t\texec "dv_measure" ;', 140, 96, 400)
+body = words('head0', 110, 80, 460, 34, 'text "Workshop"', INK, TITLE)+choice('measure', 0, 'Measure this computer', 'close all ;\n\t\t\t\texec "dv_measure" ;', 140, 96, 400)
 for i, t in enumerate(('It walks through all levels by itself, about three minutes.', 'Best leave the mouse alone. Esc stops it.', 'Your checkpoints and times stay as they are.')): body += words('about%d' % i, 110, 206+27*i, 500, 22, 'text "%s"' % t, RUST)
 body += row('fps', 0, 0, 'Pictures per second', 'cvar "cg_drawFPS"\n\t\t\tcvarFloatList { "off" 0 "shown" 1 }', 'ITEM_TYPE_MULTI', step=50, size=29, y0=330, col=250)+choice('logs', 0, 'Show the logs', 'exec "dv_showlogs" ;', 390, 96, 400)
-body += words('about9', 110, 456, 500, 22, 'text "The Finder opens. Everything is in this folder."', RUST)+words('version', 110, 560, 460, 22, 'cvar "dv_version"', RUST)
+body += words('about9', 110, 456, 500, 22, 'text "A folder opens. Everything is in there."', RUST)+words('version', 110, 560, 460, 22, 'cvar "dv_version"', RUST)
 body += words('head1', 692, 80, 460, 34, 'text "How fast is it?"', INK, TITLE)+words('col1', 900, 140, 130, 22, 'text "average"', RUST, right=True)+words('col2', 1040, 140, 130, 22, 'text "slowest place"', RUST, right=True)
 for i, c in enumerate(EXTRA[:1]+CH): body += words('mt%d' % i, 692, 180+44*i, 290, 25, 'text "%s"' % c['title'])+words('ma%d' % i, 900, 180+44*i, 130, 25, 'cvar "dv_m_%s"' % c['map'], right=True)+words('ms%d' % i, 1040, 180+44*i, 130, 25, 'cvar "dv_ms_%s"' % c['map'], right=True)
 body += words('unit', 692, 180+44*len(CH)+60, 480, 22, 'text "Pictures per second. 60 and more feels smooth."', RUST)+words('when', 692, 180+44*len(CH)+90, 480, 22, 'cvar "dv_m_note"', RUST)

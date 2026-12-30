@@ -33,7 +33,7 @@ Nara Rafferty robs the Empire and writes it all down in her journal. The book is
 
 All five chapters and the demo are playable. The thousands of soldiers in Empire Day are made on your Mac at the first start, out of the figures of your own Jedi Academy.
 
-Test versions have a page more, **Workshop**, right after the first page of the book: "Measure this Mac" walks through all levels by itself and shows the pictures per second, "Show the logs" opens the folder with the results. Nothing is sent anywhere. If you like to help, attach the file `measure_....txt` to an [issue](https://github.com/octets-eu/nara-rafferty/issues).
+Test versions have a page more, **Workshop**, right after the first page of the book: "Measure this computer" walks through all levels by itself and shows the pictures per second, "Show the logs" opens the folder with the results. Nothing is sent anywhere. If you like to help, attach the file `measure_....txt` to an [issue](https://github.com/octets-eu/nara-rafferty/issues).
 
 The files of Jedi Academy are neither in this repository nor in the download. Our maps only name its models, the game takes them from your copy. No mods are needed.
 

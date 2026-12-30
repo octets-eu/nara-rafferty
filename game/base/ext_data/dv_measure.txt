@@ -1,4 +1,4 @@
-// Places for "Measure this Mac" on the page Workshop (cl_measure.cpp). = map title; ! command at the start of the level; x y z yaw name of the place | command
+// Places for "Measure this computer" on the page Workshop (cl_measure.cpp). = map title; ! command at the start of the level; x y z yaw name of the place | command
 = demo Meet Nara Rafferty
 -150 -1390 62 0 stage
 = village Desert Village

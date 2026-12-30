@@ -15,7 +15,7 @@ You need: a Mac with an Apple chip (M1 or newer), macOS 11 or newer, about 2 GB 
 
 The thousands of soldiers in Empire Day are made on your Mac at the first start, out of the figures of your own Jedi Academy.
 
-THE PAGE "WORKSHOP", right after the first page of the book, belongs to the test versions. "Measure this Mac" walks through all levels by itself and shows how many pictures per second your Mac makes. Your checkpoints stay as they are. "Show the logs" opens the folder with the results. Nothing is sent anywhere.
+THE PAGE "WORKSHOP", right after the first page of the book, belongs to the test versions. "Measure this computer" walks through all levels by itself and shows how many pictures per second your Mac makes. Your checkpoints stay as they are. "Show the logs" opens the folder with the results. Nothing is sent anywhere.
 
 Settings, checkpoints and logs: ~/Library/Application Support/Nara Rafferty
 To remove everything: put the app and that folder into the Trash.

@@ -62,6 +62,9 @@ code/*.stock
 public/
 
 
+# the compiler for Windows, fetched by make_windows.sh
+tools/installer/win/toolchain/
+
 # built by setup.sh
 tools/hidpi.dylib
 tools/screen_size
