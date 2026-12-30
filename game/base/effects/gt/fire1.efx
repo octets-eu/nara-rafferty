@@ -1,0 +1,53 @@
+repeatDelay	110
+
+Particle
+{
+	spawnFlags	evenDistribution rgbComponentInterpolation
+	count	2 3
+	life	650 1150
+	delay	0 130
+	origin	-4 -30 -30 10 30 30
+	rotation	80 100
+	rotationDelta	-5 5
+	velocity	26 -8 -8 60 8 8
+	gravity	60 110
+	rgb
+	{
+		start	1 0.46 0.26 1 0.32 0.12
+		end	0.7 0.12 0.02
+	}
+	alpha
+	{
+		start	0.62
+		end	0
+		parm	45
+		flags	linear nonlinear
+	}
+	size
+	{
+		start	26 36
+		end	6 12
+		parm	40
+		flags	linear clamp
+	}
+	shaders
+	[
+		gfx/effects/fire2
+		gfx/effects/fire3
+		gfx/effects/fire4
+	]
+}
+
+Light
+{
+	life	170
+	origin	90 -8 -8 110 8 8
+	rgb
+	{
+		start	0.30 0.11 0.03 0.38 0.14 0.04
+	}
+	size
+	{
+		start	520 600
+	}
+}

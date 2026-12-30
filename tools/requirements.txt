@@ -1,0 +1,17 @@
+bpy==4.5.18
+certifi==2026.11.20
+charset-normalizer==3.5.3
+Cython==3.3.2
+idna==3.22
+ImageIO==2.39.0
+lazy-loader==0.6
+networkx==3.6.1
+numpy==1.26.4
+packaging==26.4
+pillow==13.0.0
+requests==2.34.2
+scikit-image==0.26.0
+scipy==1.17.1
+tifffile==2026.3.3
+urllib3==2.8.1
+zstandard==0.26.0

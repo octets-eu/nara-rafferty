@@ -1,0 +1,26 @@
+// Old Dougal, a smuggler who works for the Rebellion, our own figure (tools/nara/dougal.py)
+dv_dougal
+{
+ fullName "Old Dougal"
+ playerModel dv_dougal
+ customSkin default
+ weapon WP_NONE
+ class CLASS_PRISONER
+ rank civilian
+ playerTeam TEAM_PLAYER
+ enemyTeam TEAM_ENEMY
+ sex male
+ snd kyle
+ sndcombat kyle
+ sndextra kyle
+ health 200
+ reactions 3
+ aim 3
+ move 3
+ aggression 1
+ evasion 3
+ intelligence 4
+ yawSpeed 90
+ walkSpeed 55
+ runSpeed 180
+}

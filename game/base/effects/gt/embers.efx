@@ -1,0 +1,30 @@
+repeatDelay	260
+
+Particle
+{
+	count	2 4
+	life	2200 4200
+	origin	0 -26 -26 40 26 26
+	velocity	70 -26 -26 130 26 26
+	acceleration	0 -16 -16 0 16 16
+	rgb
+	{
+		start	1 0.62 0.18 1 0.45 0.10
+		end	0.8 0.12 0
+	}
+	alpha
+	{
+		start	1
+		end	0
+		parm	60
+		flags	nonlinear
+	}
+	size
+	{
+		start	1 2.2
+	}
+	shaders
+	[
+		gfx/effects/whiteFlare
+	]
+}

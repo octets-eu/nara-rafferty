@@ -1,0 +1,68 @@
+.DS_Store
+__pycache__/
+
+# the game itself, linked from Steam, and the engine
+*.pk3
+game/openjk_sp.arm64.app/
+
+# made by the scripts: ./build.sh, ./build_code.sh, tools/draw_map.py
+game/base/maps/
+game/base/screenshots/
+game/base/jagamearm64.dylib
+maps/
+
+# OpenJK is an own clone; our changes to it are in code/openjk.patch
+code/OpenJK/
+
+# made from figures of the bought game by tools/empire/make_parade.py and make_car.py
+game/base/models/map_objects/em/troop*
+game/base/models/map_objects/em/officer*
+game/base/models/map_objects/em/car.md3
+game/base/models/map_objects/em/moff.md3
+game/base/models/map_objects/em/mo_*
+
+# our shots: tests, old states, art of the bought game and of mods
+screenshots/
+screens/
+first-look.jpg
+# the four files of the bought game, only for our own Macs
+for-the-M1/
+
+# pictures from work in progress: tests, comparisons, drafts
+scratch-images/
+
+# downloads and tools
+packs/
+tools/venv/
+tools/bottles/
+tools/radiant/
+tools/texture-sources/
+tools/giants/sources/
+tools/nara/sources/
+tools/island/sources/
+# pictures of the levels for the journal, large, can be made again (own_view.py); old screenshots partly show art of the bought game
+tools/ui/sources/
+tools/ui/parts/
+# photos sent by the user, not our own
+tools/island/reference/
+
+# settings, saved games and player diaries
+home/
+logs/
+
+# voice tests, some under terms that do not allow passing them on
+voices/
+# her voice: made by tools/voice/make_voice.py, added when the lines are final
+game/base/sound/nara/
+# the engine as downloaded
+code/openjk_sp.arm64.stock
+code/*.stock
+
+# the open repository, filled by an export
+public/
+
+
+# built by setup.sh
+tools/hidpi.dylib
+tools/screen_size
+setup.log

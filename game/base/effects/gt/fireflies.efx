@@ -1,0 +1,30 @@
+repeatDelay	900
+
+Particle
+{
+	count	1 2
+	life	2600 4600
+	delay	0 900
+	origin	-30 -120 -120 50 120 120
+	velocity	-6 -14 -14 8 14 14
+	acceleration	-4 -8 -8 4 8 8
+	rgb
+	{
+		start	0.65 1 0.25 0.85 1 0.35
+	}
+	alpha
+	{
+		start	0
+		end	1
+		parm	1 3
+		flags	wave
+	}
+	size
+	{
+		start	2 3.4
+	}
+	shaders
+	[
+		gfx/effects/whiteFlare
+	]
+}

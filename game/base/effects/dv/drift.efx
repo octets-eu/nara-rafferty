@@ -1,0 +1,45 @@
+repeatDelay				900
+
+Particle
+{
+	flags				useAlpha
+
+	count				1 2
+
+	life				5000 8000
+
+	delay				0 900
+
+	origin				-260 -260 6 260 260 34
+
+	velocity			46 14 0 90 34 4
+
+	rotation			0 360
+
+	rotationDelta		-0.15 0.15
+
+	rgb
+	{
+		start			0.86 0.71 0.52 0.93 0.78 0.58
+	}
+
+	alpha
+	{
+		start			0
+		end				0.07 0.16
+		parm			1
+		flags			wave
+	}
+
+	size
+	{
+		start			70 110
+		end				170 260
+		flags			linear
+	}
+
+	shaders
+	[
+		gfx/effects/WcloudA
+	]
+}
