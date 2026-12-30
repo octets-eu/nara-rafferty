@@ -119,7 +119,7 @@ SHADE = '''		itemDef
 '''
 def choice(name, i, label, action, y=250, x=676, w=400, extra=''): return line(name, x, y+58*i, w, 56, 31, 'text "%s"' % label, mark(x, y+58*i, w, 56), action, extra=extra)
 PAGES = ['start', 'chapters']+[p+c['map'] for c in CH for p in ('desc_', 'state_', 'death_')]+['options1', 'options2', 'credits', 'quit']          # a page with tabs has no game behind it
-LISTS = {'menus.txt': ['book_'+p for p in PAGES]+['error'], 'ingame.txt': ['book_pause', 'error', 'loadscreen']}
+LISTS = {'menus.txt': ['book_'+p for p in PAGES]+['error'], 'menus_debug.txt': ['book_start_debug', 'book_debug', 'book_chapters_debug']+['book_'+p for p in PAGES[2:]]+['error'], 'ingame.txt': ['book_pause', 'error', 'loadscreen']}
 for f, l in LISTS.items(): OUT[f] = '// our own list, without saving, loading and the menus of the original campaign\n{\n'+''.join('	loadMenu { "ui/%s.menu" }\n' % n for n in l)+'}\n'
 # --- how long a line is, from our own fonts -------------------------------------------------------------------------------------
 import struct
@@ -161,7 +161,8 @@ def brief(c):
     return b, y
 # --- the pages in the order of leafing: start, chapters, briefing and notes of every chapter, options, quit ---------------------------
 ORDER = [('mainMenu', 'Start'), ('chapters', 'Chapters')]+[p for c in CH for p in (('desc_'+c['map'], c['title']), ('state_'+c['map'], 'Notes'))]+[('options1', 'Options'), ('options2', 'Hands & Feet'), ('credits', 'Credits'), ('quitMenu', 'Quit')]
-def turn(k):
+ORDER_D = ORDER[:1]+[('debug', 'Workshop')]+ORDER[1:]          # with -debug: one more page after the title
+def turn(k, ORDER=ORDER):
     i = [p[0] for p in ORDER].index(k); pr = ORDER[i-1] if i else None; nx = ORDER[i+1] if i+1 < len(ORDER) else None
     if k.startswith('state_'): pr = (pr[0], 'Briefing')
     if pr and pr[0].startswith('state_'): pr = (pr[0], next(c['title'] for c in CH if 'state_'+c['map'] == pr[0]))
@@ -172,13 +173,13 @@ body = pic('page', 'page_demo', (64, 56, 560, 610))+words('title', 690, 72, 480,
 for c in CH: body += choice('continue_'+c['map'], 0, 'Continue: '+c['title'], GO('state_'+c['map']), 230, w=480, extra=when('dv_continue', c['map']))
 for c in EXTRA[:1]: body += choice('demo', 1, c['title'], begin(c, 'devmap '+c['map'], 1), 230, w=480)
 body += choice('credits', 2, 'Credits', GO('credits'), 230, w=480)
-OUT['book_start.menu'] = globals_(14)+spread('mainMenu', body, 'setfocus demo ;\n\t\t\t'+' ;\n\t\t\t'.join('setfocus continue_'+c['map'] for c in CH)+' ;', GO('quitMenu'), tab='start', **turn('mainMenu'))+'}\n'
+for f, o in (('', ORDER), ('_debug', ORDER_D)): OUT['book_start%s.menu' % f] = globals_(14)+spread('mainMenu', body, 'setfocus demo ;\n\t\t\t'+' ;\n\t\t\t'.join('setfocus continue_'+c['map'] for c in CH)+' ;', GO('quitMenu'), tab='start', **turn('mainMenu', o))+'}\n'
 # the list of the chapters
 body = ''.join(pic('page_'+c['map'], 'page_'+c['map'], (64, 56, 560, 610), int(i == 0), 'pages') for i, c in enumerate(CH))+words('title', 690, 72, 480, 45, 'text "Chapters"', INK, TITLE)
 step = min(56, 440/len(CH)); size = min(31, step*.86); h = step*1.05
 for i, c in enumerate(CH):
     yy = 158+step*i; body += line('level_'+c['map'], 676, yy, 370, h, size, 'text "%s"' % c['title'], mark(676, yy, 370, h)+page(c['map']), GO('desc_'+c['map']))+words('note_'+c['map'], 1040, yy+(h-size*.82*1.14)/2, 130, size*.82, 'cvar "dv_done_%s"' % c['map'], RUST, right=True)
-OUT['book_chapters.menu'] = '{\n'+spread('chapters', body, 'setfocus level_%s ;' % CH[0]['map'], tab='chapters', **turn('chapters'))+'}\n'
+for f, o in (('', ORDER), ('_debug', ORDER_D)): OUT['book_chapters%s.menu' % f] = '{\n'+spread('chapters', body, 'setfocus level_%s ;' % CH[0]['map'], tab='chapters', **turn('chapters', o))+'}\n'
 for c in CH:
     k = c['map']; n = len(c['tasks']); fresh = begin(c, 'devmap '+k, 1); again = begin(c, 'load cp_'+k, 0)
     b, y = brief(c); assert y < 604, (k, 'the briefing is too long', y)
@@ -216,6 +217,15 @@ OUT['book_options1.menu'] = '{\n'+spread('options1', body, 'uiScript getmousepit
 body = ''.join(words('head%d' % s, (110, 692)[s], 80, 460, 34, 'text "%s"' % t, INK, TITLE)+''.join(row('key%d_%d' % (s, i), s, i, l, 'cvar "%s"' % c, 'ITEM_TYPE_BIND') for i, (l, c) in enumerate(L)) for s, (t, L) in enumerate(KEYS))
 body += words('how', 110, 582, 480, 22, 'text "Choose a line, then press the new key."', RUST)+words('how2', 692, 582, 480, 22, 'text "Backspace empties a line."', RUST)
 OUT['book_options2.menu'] = '{\n'+spread('options2', body, 'uiScript loadControls ;', tab='options', closed='uiScript saveControls ;', **turn('options2'))+'}\n'
+# the workshop, only with -debug (ui/menus_debug.txt): measures the speed in every level (cl_measure.cpp), shows the last result
+body = words('head0', 110, 80, 460, 34, 'text "Workshop"', INK, TITLE)+choice('measure', 0, 'Measure this Mac', 'close all ;\n\t\t\t\texec "dv_measure" ;', 140, 96, 400)
+for i, t in enumerate(('It walks through all levels by itself, about three minutes.', 'Best leave the mouse alone. Esc stops it.', 'Your checkpoints and times stay as they are.')): body += words('about%d' % i, 110, 206+27*i, 500, 22, 'text "%s"' % t, RUST)
+body += row('fps', 0, 0, 'Pictures per second', 'cvar "cg_drawFPS"\n\t\t\tcvarFloatList { "off" 0 "shown" 1 }', 'ITEM_TYPE_MULTI', step=50, size=29, y0=330, col=250)+choice('logs', 0, 'Show the logs', 'exec "dv_showlogs" ;', 390, 96, 400)
+body += words('about9', 110, 456, 500, 22, 'text "The Finder opens. Everything is in this folder."', RUST)+words('version', 110, 560, 460, 22, 'cvar "dv_version"', RUST)
+body += words('head1', 692, 80, 460, 34, 'text "How fast is it?"', INK, TITLE)+words('col1', 900, 140, 130, 22, 'text "average"', RUST, right=True)+words('col2', 1040, 140, 130, 22, 'text "slowest place"', RUST, right=True)
+for i, c in enumerate(EXTRA[:1]+CH): body += words('mt%d' % i, 692, 180+44*i, 290, 25, 'text "%s"' % c['title'])+words('ma%d' % i, 900, 180+44*i, 130, 25, 'cvar "dv_m_%s"' % c['map'], right=True)+words('ms%d' % i, 1040, 180+44*i, 130, 25, 'cvar "dv_ms_%s"' % c['map'], right=True)
+body += words('unit', 692, 180+44*len(CH)+60, 480, 22, 'text "Pictures per second. 60 and more feels smooth."', RUST)+words('when', 692, 180+44*len(CH)+90, 480, 22, 'cvar "dv_m_note"', RUST)
+OUT['book_debug.menu'] = '{\n'+spread('debug', body, 'setfocus measure ;', **turn('debug', ORDER_D))+'}\n'
 # credits, the texts stand in docs/JOURNAL.md: red words, below them the others
 def credits_():
     t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../docs/JOURNAL.md'), encoding='utf-8').read(); t = t[t.index('\n## Credits\n'):]; t = t[:t.index('\n## Quit')]; t = t.translate({0x2019: "'", 0x2018: "'", 0x201c: '"', 0x201d: '"', 0x2013: '-', 0x2014: '-'}).replace('"', "'")

@@ -21,6 +21,7 @@ OUT="${1:-$ROOT}" W="${$(mktemp -d):A}" ENGINE="$ROOT/game/openjk_sp.arm64.app/C
 A="$W/image/Nara Rafferty.app/Contents"; mkdir -p "$A/MacOS" "$A/Frameworks" "$A/Resources/base/maps" "$A/Resources/licences"
 # --- our files
 cd "$ROOT/game/base"
+[[ -z "$(git status --porcelain .)" ]] || { echo "first commit, only what is in git gets into the app:"; git status --short .; exit 1; }
 git ls-files -z . | tar --null -T - --exclude dvshot.cfg -cf - | tar xf - -C "$A/Resources/base"
 [[ $(find "$A/Resources/base" -type f | wc -l) -eq $(( $(git ls-files . | wc -l) - 1 )) ]] || { echo "files are missing"; exit 1; }
 for m in $MAPS; do cp maps/$m.bsp "$A/Resources/base/maps/"; [[ -e maps/$m.hide ]] && cp maps/$m.hide "$A/Resources/base/maps/"; done
@@ -34,7 +35,7 @@ clang -arch arm64 -mmacosx-version-min=$MIN -dynamiclib -undefined dynamic_looku
 "$ROOT/tools/venv/bin/python" "$HERE/make_icon.py" "$A/Resources/nara.icns"
 cp "$HERE/first.cfg" "$A/Resources/"
 cp "$ROOT/code/OpenJK/LICENSE.txt" "$A/Resources/licences/OpenJK-GPL2.txt"; cp "$ROOT/code/openjk.patch" "$A/Resources/licences/our-changes-to-OpenJK.patch"; git -C "$ROOT/code/OpenJK" rev-parse HEAD > "$A/Resources/licences/OpenJK-version.txt"; cp "$HERE/sdl/LICENSE-SDL.txt" "$ROOT/LICENSE" "$ROOT/LICENSE-ART.md" "$A/Resources/licences/"; cp "$ROOT"/tools/ui/fonts/*.txt "$A/Resources/licences/" 2>/dev/null || true
-VERSION=0.1
+VERSION=0.1.1 DEBUG=true          # DEBUG: page "Workshop" in the book and pictures per second without -debug; false when we are ready
 cat > "$A/Info.plist" <<E
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -51,6 +52,7 @@ cat > "$A/Info.plist" <<E
 <key>LSApplicationCategoryType</key><string>public.app-category.action-games</string>
 <key>LSSupportsGameMode</key><true/>
 <key>NSHighResolutionCapable</key><true/>
+<key>NaraDebug</key><$DEBUG/>
 </dict></plist>
 E
 # --- nothing of the bought game may be inside

@@ -21,14 +21,16 @@ Nara Rafferty robs the Empire and writes it all down in her journal. The book is
 
 ## Download
 
-**[Version 0.1, a tech pilot](https://github.com/octets-eu/nara-rafferty/releases)**, for Macs with an Apple chip (M1 or newer) and macOS 11 or newer. So far it has run on one Mac only.
+**[Version 0.1.1, a tech pilot](https://github.com/octets-eu/nara-rafferty/releases)**, for Macs with an Apple chip (M1 or newer) and macOS 11 or newer. So far it has run on one Mac only.
 
 0. First of all: buy and install Jedi Academy. Without it the app only asks for it and closes.
-1. Download `Nara-Rafferty-0.1.dmg`, open it, drag the app into Applications. To play you need only this file, the others on that page are for developers.
+1. Download `Nara-Rafferty-0.1.1.dmg`, open it, drag the app into Applications. To play you need only this file, the others on that page are for developers.
 2. Open the app. macOS says it cannot check it: close the message, then System Settings, Privacy & Security, "Open Anyway". Only the first time.
 3. The app looks for your Jedi Academy in the usual folder of Steam and in CrossOver. If it does not find it, it asks for the folder with `assets0.pk3` to `assets3.pk3`, usually `Jedi Academy/GameData/base`. It copies the files (1.2 GB) and changes nothing there. The original game itself does not have to run on the Mac.
 
 **Empire Day does not work in this version** unless you build the project yourself: its parade is made from the figures of your Jedi Academy, and the app cannot do that alone yet. The other four chapters and the demo are playable.
+
+Test versions have a page more, **Workshop**, right after the first page of the book: "Measure this Mac" walks through all levels by itself and shows the pictures per second, "Show the logs" opens the folder with the results. Nothing is sent anywhere. If you like to help, attach the file `measure_....txt` to an [issue](https://github.com/octets-eu/nara-rafferty/issues).
 
 The files of Jedi Academy are neither in this repository nor in the download. Our maps only name its models, the game takes them from your copy. No mods are needed.
 

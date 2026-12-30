@@ -5,7 +5,10 @@ import UniformTypeIdentifiers
 
 let fm = FileManager.default
 let env = ProcessInfo.processInfo.environment
-let args = Array(CommandLine.arguments.dropFirst())
+// -debug: page "Workshop" in the book, pictures per second. While we test, the app does it by itself (NaraDebug in Info.plist)
+let debug = CommandLine.arguments.contains("-debug") || Bundle.main.object(forInfoDictionaryKey: "NaraDebug") as? Bool == true
+let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+let args = CommandLine.arguments.dropFirst().filter { $0 != "-debug" }
 let exe = Bundle.main.executableURL!.resolvingSymlinksInPath()
 let macos = exe.deletingLastPathComponent()
 let ours = macos.deletingLastPathComponent().appendingPathComponent("Resources/base")
@@ -78,8 +81,10 @@ func play() -> Never {
 	if out >= 0 { dup2(out, 1); dup2(out, 2) }
 	let game = support.appendingPathComponent("game").path
 	_ = chdir(game)
-	let set = ["fs_basepath": game, "fs_homepath": support.appendingPathComponent("home").path, "r_fullscreen": "1", "r_mode": "-1", "r_customwidth": screen[1], "r_customheight": screen[2], "cg_fovAspectAdjust": "1", "r_ext_multisample": screen[0] == "builtin" ? "2" : "8",
-		"r_primitives": "2", "cg_shadows": "3", "r_DynamicGlow": "1", "r_DynamicGlowWidth": "960", "r_DynamicGlowHeight": "540", "r_ext_compress_textures": "0", "cg_thirdPerson": "0", "sv_cheats": "1", "dv_log": log + ".log", "cg_hudFiles": "ui/jahud.txt", "com_bootlogo": "0"]
+	var set = ["fs_basepath": game, "fs_homepath": support.appendingPathComponent("home").path, "r_fullscreen": "1", "r_mode": "-1", "r_customwidth": screen[1], "r_customheight": screen[2], "cg_fovAspectAdjust": "1", "r_ext_multisample": screen[0] == "builtin" ? "2" : "8",
+		"r_primitives": "2", "cg_shadows": "3", "r_DynamicGlow": "1", "r_DynamicGlowWidth": "960", "r_DynamicGlowHeight": "540", "r_ext_compress_textures": "0", "cg_thirdPerson": "0", "sv_cheats": "1", "dv_log": log + ".log", "cg_hudFiles": "ui/jahud.txt", "com_bootlogo": "0",
+		"ui_menuFiles": debug ? "ui/menus_debug.txt" : "ui/menus.txt", "dv_debug": debug ? "1" : "0", "dv_version": "Version " + version]
+	if debug { set["cg_drawFPS"] = "1" }
 	let engine = macos.appendingPathComponent("openjk_sp.arm64").path
 	var a = [engine, "-ApplePressAndHoldEnabled", "NO"]
 	for (k, v) in set.sorted(by: { $0.key < $1.key }) { a += ["+set", k, v] }
@@ -147,6 +152,7 @@ while true {
 // a fresh start: this process has windows, the game wants to begin without
 let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/bin/open")
 var o = ["-n"]; for k in ["NARA_HOME"] { if let v = env[k] { o += ["--env", k + "=" + v] } }
-p.arguments = o + [macos.deletingLastPathComponent().deletingLastPathComponent().path] + (args.isEmpty ? [] : ["--args"] + args)
+let again = args + (CommandLine.arguments.contains("-debug") ? ["-debug"] : [])
+p.arguments = o + [macos.deletingLastPathComponent().deletingLastPathComponent().path] + (again.isEmpty ? [] : ["--args"] + again)
 try? p.run(); p.waitUntilExit()
 exit(0)

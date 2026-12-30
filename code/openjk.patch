@@ -1,7 +1,19 @@
 OpenJK e0d2d8ed1901bd274dfff43bfd8ec293e069714b
 
+diff --git a/code/CMakeLists.txt b/code/CMakeLists.txt
+index 3ac6ed18e4664c0624eb7e63efb1b00139555441..2bff14be8ad3ee7b1b46306f0ae2ba24d086fc25 100644
+--- a/code/CMakeLists.txt
++++ b/code/CMakeLists.txt
+@@ -121,6 +121,7 @@ if(BuildSPEngine OR BuildJK2SPEngine)
+ 		"${SPDir}/client/cl_input.cpp"
+ 		"${SPDir}/client/cl_keys.cpp"
+ 		"${SPDir}/client/cl_main.cpp"
++		"${SPDir}/client/cl_measure.cpp"
+ 		"${SPDir}/client/cl_mp3.cpp"
+ 		"${SPDir}/client/cl_parse.cpp"
+ 		"${SPDir}/client/cl_scrn.cpp"
 diff --git a/code/cgame/cg_draw.cpp b/code/cgame/cg_draw.cpp
-index f6c589aabc1ec9f797826f0020a9378413f5dd15..dc176b40a1c7c34e381b40e6ef2464853834d018 100644
+index f6c589aabc1ec9f797826f0020a9378413f5dd15..cb22d4d8ec2c5ae6c11606bee5fe049bd8ba62a0 100644
 --- a/code/cgame/cg_draw.cpp
 +++ b/code/cgame/cg_draw.cpp
 @@ -2061,6 +2061,22 @@ CG_DrawZoomMask
@@ -102,7 +114,20 @@ index f6c589aabc1ec9f797826f0020a9378413f5dd15..dc176b40a1c7c34e381b40e6ef246485
  				CalcMuzzlePoint( &g_entities[0], d_f, d_rt, d_up, start , 0 );
  			}
  			//VectorCopy( g_entities[0].client->renderInfo.muzzlePoint, start );
-@@ -3951,7 +3994,8 @@ static void CG_Draw2D( void )
+@@ -3444,9 +3487,10 @@ static float CG_DrawFPS( float y ) {
+ 
+ 	s = va( "%ifps", fps );
+ 	const int w = cgi_R_Font_StrLenPixels(s, cgs.media.qhFontMedium, 1.0f);
+-	cgi_R_Font_DrawString(635-xOffset - w, y+2, s, colorTable[CT_LTGOLD1], cgs.media.qhFontMedium, -1, 1.0f);
++	cgi_R_Font_DrawString(320 - w / 2, 4, s,		// Desert Village: at the top in the middle, the icon of the power stands at the right
++		 colorTable[CT_LTGOLD1], cgs.media.qhFontMedium, -1, 1.0f);
+ 
+-	return y + BIGCHAR_HEIGHT + 10;
++	return y;
+ }
+ 
+ /*
+@@ -3951,7 +3995,8 @@ static void CG_Draw2D( void )
  	}
  
  	// Draw this before the text so that any text won't get clipped off
@@ -112,7 +137,7 @@ index f6c589aabc1ec9f797826f0020a9378413f5dd15..dc176b40a1c7c34e381b40e6ef246485
  	{
  		CG_DrawZoomMask();
  	}
-@@ -3962,6 +4006,11 @@ static void CG_Draw2D( void )
+@@ -3962,6 +4007,11 @@ static void CG_Draw2D( void )
  	if ( in_camera )
  	{//still draw the saber clash flare, but nothing else
  		CG_SaberClashFlare();
@@ -124,7 +149,7 @@ index f6c589aabc1ec9f797826f0020a9378413f5dd15..dc176b40a1c7c34e381b40e6ef246485
  		return;
  	}
  
-@@ -4284,6 +4333,21 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
+@@ -4284,6 +4334,21 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
  
  	cg.refdef.rdflags |= RDF_DRAWSKYBOX;
  
@@ -146,7 +171,7 @@ index f6c589aabc1ec9f797826f0020a9378413f5dd15..dc176b40a1c7c34e381b40e6ef246485
  	// draw 3D view
  	cgi_R_RenderScene( &cg.refdef );
  
-@@ -4293,7 +4357,29 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
+@@ -4293,7 +4358,29 @@ void CG_DrawActive( stereoFrame_t stereoView ) {
  	}
  
  	// draw status bar and other floating elements
@@ -542,7 +567,7 @@ index b9d7b6fc11130b8fa057a8e40834cd902d504af9..f68071ad103830303192e8e35c1f00b8
  		SCR_UpdateScreen();
  		return 0;
 diff --git a/code/client/cl_keys.cpp b/code/client/cl_keys.cpp
-index 768c135937b9338e0c4a3592cd0f330b20657b97..4c9820592511f8ff7540076c82b00535a5f95f1d 100644
+index 768c135937b9338e0c4a3592cd0f330b20657b97..2cdbe6f41114cddbbbb099f489ee69a828975d90 100644
 --- a/code/client/cl_keys.cpp
 +++ b/code/client/cl_keys.cpp
 @@ -944,6 +944,21 @@ void Key_SetBinding( int keynum, const char *binding ) {
@@ -585,8 +610,466 @@ index 768c135937b9338e0c4a3592cd0f330b20657b97..4c9820592511f8ff7540076c82b00535
  	// console key is hardcoded, so the user can never unbind it
  	if ( key == A_CONSOLE || (kg.keys[A_SHIFT].down && key == A_ESCAPE) ) {
  		Con_ToggleConsole_f();
+@@ -1326,6 +1352,11 @@ Called by the system for both key up and key down events
+ ===================
+ */
+ void CL_KeyEvent (int key, qboolean down, unsigned time) {
++	extern bool ME_Key( int key, bool down );	// Desert Village: cl_measure.cpp
++	if ( ME_Key( key, down != qfalse ) )
++	{
++		return;
++	}
+ 	if( down )
+ 		CL_KeyDownEvent( key, time );
+ 	else
+diff --git a/code/client/cl_main.cpp b/code/client/cl_main.cpp
+index 1a5c244665fe7191d0d4e680916ed912fcbfd010..7089f9546eb3ccac1839ae53da09692675e347b1 100644
+--- a/code/client/cl_main.cpp
++++ b/code/client/cl_main.cpp
+@@ -1314,6 +1314,8 @@ void CL_Init( void ) {
+ 	Cmd_SetCommandCompletionFunc( "cinematic", CL_CompleteCinematic );
+ 	Cmd_AddCommand ("ingamecinematic", CL_PlayInGameCinematic_f);
+ 	Cmd_AddCommand ("uimenu", CL_GenericMenu_f);
++	extern void ME_Init( void );	// Desert Village: cl_measure.cpp
++	ME_Init();
+ 	Cmd_AddCommand ("datapad", CL_DataPad_f);
+ 	Cmd_AddCommand ("endscreendissolve", CL_EndScreenDissolve_f);
+ 
+diff --git a/code/client/cl_measure.cpp b/code/client/cl_measure.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a2c33e3f4bba13b9bb492e95619f6838acbb6b3
+--- /dev/null
++++ b/code/client/cl_measure.cpp
+@@ -0,0 +1,427 @@
++/*
++Desert Village, page "Workshop" of the journal (shown with -debug): how fast is this computer?
++dv_measure			starts every level of ext_data/dv_measure.txt, looks from fixed places and counts the pictures; Esc stops it
++dv_showlogs			opens the folder with the diaries and results in the Finder
++Results: cvars dv_m_<map> (average) and dv_ms_<map> (slowest place) for the page, all of it in measure_<date>.txt beside the diary (dv_log).
++While dv_measuring is 1 the game keeps nothing: no checkpoint, no task, no kill, no best time (dv_book.cpp, dv_mission.cpp).
++With dv_debug 1 every 10 seconds of normal play are written down too, in <diary>.speed.txt
++*/
++
++#include "../server/exe_headers.h"
++#include "client.h"
++#include <algorithm>
++#include <chrono>
++#include <string>
++#include <vector>
++#ifdef __APPLE__
++#include <sys/sysctl.h>
++#include <spawn.h>
++extern char **environ;
++#endif
++
++struct mePlace_t { float at[4]; std::string name, command; };
++struct meLevel_t { std::string map, title; std::vector<std::string> first; std::vector<mePlace_t> places; };
++struct meResult_t { int level; std::string name; double avg, slow; int n; };
++
++static std::vector<meLevel_t>	meLevels;
++static std::vector<meResult_t>	meResults;
++static std::vector<float>		meTimes, mePlay;
++static bool						meOn = false;
++static int						meLevel, mePlace, meState, meSince, meStart, meLoad[64];
++static const char				*meKeep[4] = { "com_maxfps", "r_swapInterval", "s_volume", "s_musicvolume" };
++enum { ME_LOAD, ME_FIRST, ME_FLY, ME_GO, ME_SETTLE, ME_COUNT };
++
++static std::string ME_Dir( void )
++{
++	std::string s = Cvar_VariableString( "dv_log" );
++	const size_t at = s.find_last_of( '/' );
++	return at == std::string::npos ? std::string( Cvar_VariableString( "fs_homepath" ) ) : s.substr( 0, at );
++}
++
++static std::string ME_Machine( void )
++{
++	std::string s;
++#ifdef __APPLE__
++	const char *names[] = { "machdep.cpu.brand_string", "hw.model", "kern.osproductversion" };
++	for ( const char *n : names )
++	{
++		char	b[128] = "";
++		size_t	l = sizeof( b );
++		if ( !sysctlbyname( n, b, &l, NULL, 0 ) )
++		{
++			s += std::string( s.empty() ? "" : ", " ) + ( !strncmp( n, "kern", 4 ) ? "macOS " : "" ) + b;
++		}
++	}
++	uint64_t	m = 0;
++	size_t		l = sizeof( m );
++	if ( !sysctlbyname( "hw.memsize", &m, &l, NULL, 0 ) )
++	{
++		s += va( ", %d GB", (int)( m >> 30 ) );
++	}
++#endif
++	return s;
++}
++
++// average and the slowest one percent, in ms
++static void ME_Sum( std::vector<float> &t, double &avg, double &slow )
++{
++	avg = slow = 0;
++	if ( t.empty() )
++	{
++		return;
++	}
++	for ( float f : t )
++	{
++		avg += f;
++	}
++	avg /= t.size();
++	std::sort( t.begin(), t.end() );
++	const size_t n = std::max( (size_t)1, t.size() / 100 );
++	for ( size_t i = t.size() - n; i < t.size(); i++ )
++	{
++		slow += t[i];
++	}
++	slow /= n;
++}
++
++static int ME_Fps( double ms )
++{
++	return ms > 0 ? (int)( 1000 / ms + .5 ) : 0;
++}
++
++static bool ME_Read( void )
++{
++	char *text = NULL;
++	meLevels.clear();
++	if ( FS_ReadFile( "ext_data/dv_measure.txt", (void **)&text ) <= 0 || !text )
++	{
++		return false;
++	}
++	std::string all = text;
++	FS_FreeFile( text );
++	for ( size_t a = 0; a < all.size(); )
++	{
++		size_t		e = all.find( '\n', a );
++		std::string	l = all.substr( a, e == std::string::npos ? e : e - a );
++		mePlace_t	p;
++		char		w[64];
++		int			n = 0;
++		a = e == std::string::npos ? all.size() : e + 1;
++		if ( !l.empty() && l.back() == '\r' )
++		{
++			l.pop_back();
++		}
++		if ( sscanf( l.c_str(), "= %63s %n", w, &n ) == 1 && n )
++		{
++			meLevels.push_back( { w, l.substr( n ), {}, {} } );
++		}
++		else if ( meLevels.empty() )
++		{
++			continue;
++		}
++		else if ( l[0] == '!' )
++		{
++			meLevels.back().first.push_back( l.substr( 1 ) );
++		}
++		else if ( sscanf( l.c_str(), "%f %f %f %f %n", &p.at[0], &p.at[1], &p.at[2], &p.at[3], &n ) == 4 && n )
++		{
++			p.name = l.substr( n );
++			const size_t c = p.name.find( " | " );
++			if ( c != std::string::npos )
++			{
++				p.command = p.name.substr( c + 3 );
++				p.name.resize( c );
++			}
++			meLevels.back().places.push_back( p );
++		}
++	}
++	return !meLevels.empty();
++}
++
++static void ME_Do( const char *s )
++{
++	Cbuf_ExecuteText( EXEC_APPEND, va( "%s\n", s ) );
++}
++
++static void ME_Next( void )
++{
++	const char *map = meLevels[meLevel].map.c_str();
++	meState = ME_LOAD;
++	mePlace = 0;
++	meSince = Sys_Milliseconds();
++	Cvar_Set( "dv_loading", map );
++	Cvar_Set( "dv_fresh", "1" );
++	Cvar_Set( "cg_hudFiles", !strcmp( map, "giants" ) ? "1" : "ui/jahud.txt" );
++	Cvar_Get( "is_walk", "0", 0 );
++	Cvar_Set( "is_walk", "1" );		// the island: without the speeder she could not leave the sea
++	ME_Do( va( "devmap %s", map ) );
++}
++
++// the settings of the player, also after the program was closed in the middle of it
++static void ME_Restore( void )
++{
++	char v[4][32] = { "", "", "", "" };
++	if ( sscanf( Cvar_VariableString( "dv_m_keep" ), "%31s %31s %31s %31s", v[0], v[1], v[2], v[3] ) == 4 )
++	{
++		for ( int i = 0; i < 4; i++ )
++		{
++			Cvar_Set( meKeep[i], v[i] );
++		}
++	}
++	Cvar_Set( "dv_m_keep", "" );
++}
++
++static void ME_End( bool whole )
++{
++	time_t		now = time( NULL );
++	char		when[32];
++	strftime( when, sizeof( when ), "%Y-%m-%d_%H-%M-%S", localtime( &now ) );
++	const std::string	file = ME_Dir() + "/measure_" + when + ".txt";
++	std::string			out = va( "Nara Rafferty, speed of this computer, %s%s\n", when, whole ? "" : ", stopped early" );
++	out += ME_Machine() + "\n";
++	out += va( "%s, %d x %d, smoothing %s, %s\n\n", cls.glconfig.renderer_string, cls.glconfig.vidWidth, cls.glconfig.vidHeight, Cvar_VariableString( "r_ext_multisample" ), Cvar_VariableString( "dv_version" ) );
++	for ( int i = 0; i < (int)meLevels.size(); i++ )
++	{
++		double	ms = 0, worst = 0;
++		int		n = 0;
++		std::string	rows;
++		for ( const meResult_t &r : meResults )
++		{
++			if ( r.level == i )
++			{
++				ms += r.avg;
++				worst = std::max( worst, r.avg );
++				n++;
++				rows += va( "  %-28s %4d fps  %6.1f ms   slowest 1%%: %6.1f ms   %d pictures\n", r.name.c_str(), ME_Fps( r.avg ), r.avg, r.slow, r.n );
++			}
++		}
++		if ( !n )
++		{
++			continue;
++		}
++		Cvar_Get( va( "dv_m_%s", meLevels[i].map.c_str() ), "", CVAR_ARCHIVE );
++		Cvar_Get( va( "dv_ms_%s", meLevels[i].map.c_str() ), "", CVAR_ARCHIVE );
++		Cvar_Set( va( "dv_m_%s", meLevels[i].map.c_str() ), va( "%d", ME_Fps( ms / n ) ) );
++		Cvar_Set( va( "dv_ms_%s", meLevels[i].map.c_str() ), va( "%d", ME_Fps( worst ) ) );
++		out += va( "%s: average %d fps, slowest place %d fps, loaded in %.1f s\n", meLevels[i].title.c_str(), ME_Fps( ms / n ), ME_Fps( worst ), meLoad[i] / 1000.f ) + rows + "\n";
++	}
++	Com_Printf( "%s", out.c_str() );
++	FILE *f = fopen( file.c_str(), "w" );
++	if ( f )
++	{
++		fputs( out.c_str(), f );
++		fclose( f );
++	}
++	Cvar_Get( "dv_m_note", "", CVAR_ARCHIVE );
++	Cvar_Set( "dv_m_note", !f ? "The result could not be written." : whole ? va( "Last time: %.10s", when ) : va( "Last time: %.10s, stopped early", when ) );
++	ME_Restore();
++	meOn = false;
++	Cvar_Set( "is_walk", "0" );
++	Cvar_Set( "dv_loading", "" );
++	Cvar_Set( "dv_open", "debug" );
++	ME_Do( "disconnect; set dv_measuring 0" );
++}
++
++static void ME_Start_f( void )
++{
++	if ( meOn )
++	{
++		return;
++	}
++	if ( !ME_Read() )
++	{
++		Com_Printf( "ext_data/dv_measure.txt is missing\n" );
++		return;
++	}
++	std::string keep;
++	for ( const char *k : meKeep )
++	{
++		keep += std::string( Cvar_VariableString( k ) ) + " ";
++	}
++	Cvar_Set( "dv_m_keep", keep.c_str() );
++	Cvar_Set( "com_maxfps", "1000" );		// as fast as it can
++	Cvar_Set( "r_swapInterval", "0" );
++	Cvar_Set( "s_volume", "0" );
++	Cvar_Set( "s_musicvolume", "0" );
++	Cvar_Get( "dv_measuring", "0", 0 );
++	Cvar_Set( "dv_measuring", "1" );
++	meResults.clear();
++	memset( meLoad, 0, sizeof( meLoad ) );
++	meOn = true;
++	meLevel = 0;
++	meStart = Sys_Milliseconds();
++	ME_Next();
++}
++
++static void ME_ShowLogs_f( void )
++{
++#ifdef __APPLE__
++	const std::string	dir = ME_Dir();
++	char *const			arg[] = { (char *)"open", (char *)dir.c_str(), NULL };
++	pid_t				pid;
++	posix_spawn( &pid, "/usr/bin/open", NULL, NULL, arg, environ );
++#endif
++}
++
++void ME_Init( void )
++{
++	Cvar_Get( "dv_m_keep", "", CVAR_ARCHIVE );
++	Cmd_AddCommand( "dv_measure", ME_Start_f );
++	Cmd_AddCommand( "dv_showlogs", ME_ShowLogs_f );
++}
++
++// Esc stops it, all other keys do nothing meanwhile
++bool ME_Key( int key, bool down )
++{
++	if ( meOn && down && key == A_ESCAPE )
++	{
++		ME_End( false );
++	}
++	return meOn || ( down && key == A_ESCAPE && Cvar_VariableIntegerValue( "dv_measuring" ) );
++}
++
++// once for every picture
++void ME_Frame( void )
++{
++	static std::chrono::steady_clock::time_point	before;
++	static int		wrote = 0;
++	static bool		first = true;
++	if ( first && cls.state == CA_DISCONNECTED && cls.uiStarted )
++	{
++		first = false;
++		ME_Restore();
++	}
++	const auto		t = std::chrono::steady_clock::now();
++	const float		ms = std::chrono::duration<float, std::milli>( t - before ).count();
++	const int		now = Sys_Milliseconds();
++	before = t;
++	if ( !meOn )
++	{// normal play: a line every ten seconds
++		if ( cls.state != CA_ACTIVE || Cvar_VariableIntegerValue( "cl_paused" ) || !Cvar_VariableIntegerValue( "dv_debug" ) || !Cvar_VariableString( "dv_log" )[0] || Cvar_VariableIntegerValue( "dv_measuring" ) )
++		{
++			mePlay.clear();
++			wrote = now;
++			return;
++		}
++		if ( now - wrote > 1000 || !mePlay.empty() )
++		{// the first second after loading does not count
++			mePlay.push_back( ms );
++		}
++		if ( now - wrote > 11000 )
++		{
++			double	avg, slow;
++			char	map[MAX_QPATH];
++			ME_Sum( mePlay, avg, slow );
++			Q_strncpyz( map, Cvar_VariableString( "mapname" ), sizeof( map ) );
++			FILE *f = fopen( va( "%s.speed.txt", Cvar_VariableString( "dv_log" ) ), "a" );
++			if ( f )
++			{
++				const float *o = cl.frame.ps.origin;
++				fprintf( f, "%-10s %4d fps  %6.1f ms   slowest 1%%: %6.1f ms   at %d %d %d, looks %d\n", map, ME_Fps( avg ), avg, slow, (int)o[0], (int)o[1], (int)o[2], (int)cl.frame.ps.viewangles[YAW] );
++				fclose( f );
++			}
++			mePlay.clear();
++			wrote = now;
++		}
++		return;
++	}
++	const meLevel_t &L = meLevels[meLevel];
++	switch ( meState )
++	{
++	case ME_LOAD:
++		if ( cls.state == CA_ACTIVE && now - meSince > 1500 && !strcmp( Cvar_VariableString( "mapname" ), L.map.c_str() ) )
++		{
++			meLoad[meLevel] = now - meSince;
++			meState = ME_FIRST;
++			meSince = now;
++		}
++		else if ( now - meSince > 120000 )
++		{
++			Com_Printf( "measure: %s does not start\n", L.map.c_str() );
++			break;
++		}
++		return;
++	case ME_FIRST:
++		if ( now - meSince > 2500 )
++		{
++			ME_Do( "god; notarget" );
++			for ( const std::string &s : L.first )
++			{
++				ME_Do( s.c_str() );
++			}
++			meState = ME_FLY;
++			meSince = now;
++		}
++		return;
++	case ME_FLY:
++		if ( now - meSince > ( L.first.empty() ? 100 : 2500 ) )
++		{
++			ME_Do( "noclip" );
++			meState = ME_GO;
++		}
++		return;
++	case ME_GO:
++		if ( mePlace >= (int)L.places.size() )
++		{
++			break;
++		}
++		{
++			const mePlace_t &p = L.places[mePlace];
++			ME_Do( va( "setviewpos %g %g %g %g", p.at[0], p.at[1], p.at[2], p.at[3] ) );
++			if ( !p.command.empty() )
++			{
++				ME_Do( p.command.c_str() );
++			}
++		}
++		meTimes.clear();
++		meState = ME_SETTLE;
++		meSince = now;
++		return;
++	case ME_SETTLE:
++		if ( now - meSince > 1200 )
++		{
++			meState = ME_COUNT;
++			meSince = now;
++		}
++		return;
++	case ME_COUNT:
++		meTimes.push_back( ms );
++		if ( now - meSince > 3000 )
++		{
++			meResult_t r;
++			r.level = meLevel;
++			r.name = L.places[mePlace].name;
++			r.n = (int)meTimes.size();
++			ME_Sum( meTimes, r.avg, r.slow );
++			meResults.push_back( r );
++			if ( Cvar_VariableIntegerValue( "dv_measure_shots" ) )
++			{// for tests: a picture of every place
++				ME_Do( va( "screenshot m_%s_%d", L.map.c_str(), mePlace ) );
++			}
++			mePlace++;
++			meState = ME_GO;
++		}
++		return;
++	}
++	// this level is done
++	if ( ++meLevel < (int)meLevels.size() )
++	{
++		ME_Next();
++	}
++	else
++	{
++		ME_End( true );
++	}
++}
++
++void ME_Draw( void )
++{
++	if ( !meOn || cls.state != CA_ACTIVE )
++	{
++		return;
++	}
++	static const float	col[4] = { 1, .94f, .82f, 1 };
++	const int			font = re.RegisterFont( "ergoec" );
++	const char			*s = va( "Measuring, %d of %d: %s. Esc stops.", meLevel + 1, (int)meLevels.size(), meLevels[meLevel].title.c_str() );
++	re.Font_DrawString( 20, 40, s, col, font, -1, .8f );
++}
 diff --git a/code/client/cl_scrn.cpp b/code/client/cl_scrn.cpp
-index f2990bba42f6faad249b1634a8e9a33ef8ade635..770f63730d83683c3ab921bdd68362dc49c47ea7 100644
+index f2990bba42f6faad249b1634a8e9a33ef8ade635..3f7c4283c4df0a78d086bb06238b6dd0a143d08d 100644
 --- a/code/client/cl_scrn.cpp
 +++ b/code/client/cl_scrn.cpp
 @@ -411,6 +411,7 @@ SCR_DrawScreenField
@@ -626,6 +1109,16 @@ index f2990bba42f6faad249b1634a8e9a33ef8ade635..770f63730d83683c3ab921bdd68362dc
  			if (CL_IsRunningInGameCinematic() || CL_InGameCinematicOnStandBy())
  			{
  				SCR_DrawCinematic();
+@@ -462,6 +475,9 @@ void SCR_DrawScreenField( stereoFrame_t stereoFrame ) {
+ 	// the menu draws next
+ 	_UI_Refresh( cls.realtime );
+ 
++	extern void ME_Draw( void );	// Desert Village: cl_measure.cpp
++	ME_Draw();
++
+ 	// console draws next
+ 	Con_DrawConsole ();
+ 
 diff --git a/code/client/cl_ui.cpp b/code/client/cl_ui.cpp
 index 80d002f1f3074e80e8b23a94f04dcf2548232435..c51fac3e1a0c4b4599e6a4f5d059f69460ac60a6 100644
 --- a/code/client/cl_ui.cpp
@@ -1482,10 +1975,10 @@ index 52d1fb4e0fc2e16acc220be52e5ad866aec9b754..17a8ed20fb67c5010b88b0c63af9abf8
  
 diff --git a/code/game/dv_book.cpp b/code/game/dv_book.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..85e87539ac09a48e2473a2197c3021c68b9ed4cf
+index 0000000000000000000000000000000000000000..9c18b01b79de2ab34ef588d3c49e4d1815e55fe4
 --- /dev/null
 +++ b/code/game/dv_book.cpp
-@@ -0,0 +1,340 @@
+@@ -0,0 +1,354 @@
 +/*
 +Desert Village: what the pages of Nara's journal know about the levels. The player is either in the book or in the game:
 +the pages are menus (tools/make_menus.py, structure in JOURNAL.md), a page with tabs has no game behind it, only pause lies over it.
@@ -1526,8 +2019,18 @@ index 0000000000000000000000000000000000000000..85e87539ac09a48e2473a2197c3021c6
 +	return c && c->campaign ? c->map : NULL;
 +}
 +
++// the engine measures the speed (cl_measure.cpp): nothing of it may touch how far the player got
++bool BK_Measuring( void )
++{
++	return gi.cvar( "dv_measuring", "0", 0 )->integer != 0;
++}
++
 +static void BK_Set( const char *cvar, const char *value )
 +{
++	if ( BK_Measuring() )
++	{
++		return;
++	}
 +	gi.cvar( cvar, "", CVAR_ARCHIVE );
 +	gi.cvar_set( cvar, value );
 +}
@@ -1730,6 +2233,10 @@ index 0000000000000000000000000000000000000000..85e87539ac09a48e2473a2197c3021c6
 +// every checkpoint: the file for this level, and the one of the original game
 +void BK_Checkpoint( void )
 +{
++	if ( BK_Measuring() )
++	{
++		return;
++	}
 +	const bookChapter_t *c = BK_Chapter( level.mapname );
 +	if ( !c )
 +	{
@@ -9593,10 +10100,10 @@ index 0000000000000000000000000000000000000000..8df9d2645212396bc8b3514c9fed8418
 +}
 diff --git a/code/game/dv_mission.cpp b/code/game/dv_mission.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..316da145427088297b2d745958eacf42d76069cd
+index 0000000000000000000000000000000000000000..52ce00cd5cb411b80139ecf181bd20230f2dab95
 --- /dev/null
 +++ b/code/game/dv_mission.cpp
-@@ -0,0 +1,366 @@
+@@ -0,0 +1,368 @@
 +/*
 +Desert Village: briefing at the start and the objectives on the data pad (TAB).
 +
@@ -9761,8 +10268,9 @@ index 0000000000000000000000000000000000000000..316da145427088297b2d745958eacf42
 +
 +void DV_CampaignWon( void )
 +{
++	extern bool BK_Measuring( void );	// dv_book.cpp
 +	const char *map = DV_CampaignLevel();
-+	if ( !map )
++	if ( !map || BK_Measuring() )
 +	{
 +		return;
 +	}
@@ -9787,7 +10295,8 @@ index 0000000000000000000000000000000000000000..316da145427088297b2d745958eacf42
 +void DV_MissionStart( bool fresh )
 +{
 +	gi.cvar( "dv_continue", "", CVAR_ARCHIVE );
-+	if ( DV_CampaignLevel() )
++	extern bool BK_Measuring( void );	// dv_book.cpp
++	if ( DV_CampaignLevel() && !BK_Measuring() )
 +	{
 +		gi.cvar_set( "dv_continue", DV_CampaignLevel() );
 +	}
@@ -9965,10 +10474,10 @@ index 0000000000000000000000000000000000000000..316da145427088297b2d745958eacf42
 +}
 diff --git a/code/game/dv_money.cpp b/code/game/dv_money.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..390890c499c59abad6918d3ac2320bd38493d443
+index 0000000000000000000000000000000000000000..722d8c575c044fe5bb7bd1bc219bac09be17e024
 --- /dev/null
 +++ b/code/game/dv_money.cpp
-@@ -0,0 +1,574 @@
+@@ -0,0 +1,629 @@
 +/*
 +Money that rains (map payday, tools/make_payday.py): the charge at the vault goes off, thousands of coins fly up, come down on the place and stay where they fall.
 +
@@ -10017,6 +10526,12 @@ index 0000000000000000000000000000000000000000..390890c499c59abad6918d3ac2320bd3
 +};
 +
 +static mnCoin_t	mnCoins[MN_MAX];
++
++#define MN_CELL		64
++#define MN_CELLS	96
++#define MN_SKY		1500.0f
++static float	mnTall[MN_CELLS][MN_CELLS];
++static byte		mnAsked[MN_CELLS][MN_CELLS];
 +static bool		mnSet;			// the torn vault is hidden
 +static int		mnNext, mnWave, mnCharge, mnBlast, mnBeep, mnClink, mnTop;
 +static bool		mnKey;
@@ -10032,6 +10547,7 @@ index 0000000000000000000000000000000000000000..390890c499c59abad6918d3ac2320bd3
 +void MN_Start( void )
 +{
 +	memset( mnCoins, 0, sizeof( mnCoins ) );
++	memset( mnAsked, 0, sizeof( mnAsked ) );
 +	mnSet = false;
 +	mnNext = mnWave = mnCharge = mnBlast = mnBeep = mnClink = mnTop = 0;
 +	mnKey = false;
@@ -10124,6 +10640,48 @@ index 0000000000000000000000000000000000000000..390890c499c59abad6918d3ac2320bd3
 +	c.tHit = 0;
 +}
 +
++/*
++How high the town reaches, in squares of MN_CELL: a coin above that need not ask the world. In payday2 one question costs
++about 13 microseconds, 8000 coins asked 60000 times a second: 5 pictures a second instead of 100 (2026-12-30).
++Each square is asked once, when the first coin comes by.
++*/
++
++static bool MN_Free( const vec3_t a, const vec3_t b )
++{
++	const float	low = Q_min( a[2], b[2] ) - 1;
++	if ( Q_max( a[2], b[2] ) > MN_SKY )
++	{
++		return false;
++	}
++	const int	x0 = (int)floorf( Q_min( a[0], b[0] ) / MN_CELL ) + MN_CELLS / 2, x1 = (int)floorf( Q_max( a[0], b[0] ) / MN_CELL ) + MN_CELLS / 2;
++	const int	y0 = (int)floorf( Q_min( a[1], b[1] ) / MN_CELL ) + MN_CELLS / 2, y1 = (int)floorf( Q_max( a[1], b[1] ) / MN_CELL ) + MN_CELLS / 2;
++	if ( x0 < 0 || y0 < 0 || x1 >= MN_CELLS || y1 >= MN_CELLS )
++	{
++		return false;
++	}
++	for ( int y = y0; y <= y1; y++ )
++	{
++		for ( int x = x0; x <= x1; x++ )
++		{
++			if ( !mnAsked[y][x] )
++			{// let a plate as large as the square fall from the sky
++				const vec3_t	mins = { -MN_CELL / 2 - 1, -MN_CELL / 2 - 1, 0 }, maxs = { MN_CELL / 2 + 1, MN_CELL / 2 + 1, 1 };
++				const vec3_t	from = { ( x - MN_CELLS / 2 + 0.5f ) * MN_CELL, ( y - MN_CELLS / 2 + 0.5f ) * MN_CELL, MN_SKY }, to = { from[0], from[1], -600 };
++				trace_t			tr;
++				cgi_CM_BoxTrace( &tr, from, to, mins, maxs, 0, CONTENTS_SOLID | CONTENTS_PLAYERCLIP );
++				mnTall[y][x] = tr.startsolid || tr.allsolid ? 99999 : tr.endpos[2];
++				mnAsked[y][x] = 1;
++				mnTraces++;
++			}
++			if ( low <= mnTall[y][x] )
++			{
++				return false;
++			}
++		}
++	}
++	return true;
++}
++
 +static void MN_Fly( mnCoin_t &c )
 +{
 +	for ( int guard = 0; guard < 24 && c.state == MNS_FLY; guard++ )
@@ -10168,6 +10726,12 @@ index 0000000000000000000000000000000000000000..390890c499c59abad6918d3ac2320bd3
 +		trace_t	tr;
 +		MN_Where( c, c.tCheck, a );
 +		MN_Where( c, c.tCheck + MN_SEG, b );
++		if ( MN_Free( a, b ) )
++		{
++			c.light = MN_Light( b );
++			c.tCheck += MN_SEG;
++			continue;
++		}
 +		cgi_CM_BoxTrace( &tr, a, b, vec3_origin, vec3_origin, 0, CONTENTS_SOLID | CONTENTS_PLAYERCLIP );
 +		mnTraces++;
 +		if ( tr.startsolid || b[2] < -500 )
@@ -15860,15 +16424,17 @@ index ae6985decfa13fe4833cad9fbca98de2a8535123..7e65b1f0ae9e90171ab6dbf154b8404c
  	self->client->ps.forcePowerDebounce[forcePower] = 0;
  
 diff --git a/code/qcommon/common.cpp b/code/qcommon/common.cpp
-index aeaff246c9c4cac37e097adeb21454e882ab88db..70ff8f1cb8085a6a5da90741879871764365ee3a 100644
+index aeaff246c9c4cac37e097adeb21454e882ab88db..a5480a4873f420382d8f4b734c796e96cad94cae 100644
 --- a/code/qcommon/common.cpp
 +++ b/code/qcommon/common.cpp
-@@ -1433,6 +1433,8 @@ void Com_Frame( void ) {
+@@ -1433,6 +1433,10 @@ void Com_Frame( void ) {
  
  		lastTime = com_frameTime;
  		com_frameTime = Com_EventLoop();
 +		extern void CL_TestKeys( void );	// Desert Village: cl_ui.cpp
 +		CL_TestKeys();
++		extern void ME_Frame( void );		// cl_measure.cpp
++		ME_Frame();
  
  		msec = com_frameTime - lastTime;
  

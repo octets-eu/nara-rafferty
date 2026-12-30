@@ -1,0 +1,27 @@
+// Places for "Measure this Mac" on the page Workshop (cl_measure.cpp). = map title; ! command at the start of the level; x y z yaw name of the place | command
+= demo Meet Nara Rafferty
+-150 -1390 62 0 stage
+= village Desert Village
+0 -1500 90 90 at the gate
+0 -900 420 90 from a roof
+809 -331 66 120 market street
+-267 -518 60 90 square
+= giants Night of the Giants
+413 1818 96 120 landing field
+500 2043 96 270 across the camp
+-2062 480 77 300 at the cage
+1529 -512 247 330 on the hill
+= empire Empire Day
+-300 -250 300 20 in the parade
+-300 -250 700 20 above the street
+80 -1258 272 90 in the house
+= payday2 A Rainy Day
+0 1700 420 270 from the bank roof
+1500 900 700 215 above the park
+300 700 180 250 at the temple
+300 700 180 250 rain of 8000 coins | set mn_rain 8000
+= island The Last Books
+700 -16000 200 90 over the sea
+1500 -8200 260 90 the first houses
+-1100 -2100 420 120 the glen
+2700 5700 480 60 the houses in the north
